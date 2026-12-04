@@ -1,4 +1,6 @@
 import type {
+  ActivityLog,
+  CmsUser,
   DiscoverLayout,
   Film,
   FilmsListResponse,
@@ -6,20 +8,41 @@ import type {
   Review,
   SiteSettings,
   UploadResult,
+  UserStatus,
 } from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+const TOKEN_KEY = 'second_take_cms_token';
+
+export function getAuthToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setAuthToken(token: string | null) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init?.headers,
     },
   });
 
   if (!res.ok) {
+    if (res.status === 401 && !path.startsWith('/auth/login')) {
+      setAuthToken(null);
+      window.dispatchEvent(new Event('cms-unauthorized'));
+    }
+
     let message = `Request failed (${res.status})`;
     try {
       const data = await res.json();
@@ -38,6 +61,39 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  login(payload: { username: string; password: string }) {
+    return request<{ accessToken: string; user: CmsUser }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  register(payload: { username: string; fullName: string; password: string }) {
+    return request<{ message: string; user: CmsUser }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  me() {
+    return request<CmsUser>('/auth/me');
+  },
+
+  getUsers() {
+    return request<CmsUser[]>('/users');
+  },
+
+  updateUserStatus(id: string, status: UserStatus) {
+    return request<CmsUser>(`/users/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  },
+
+  getLogs(limit = 100) {
+    return request<ActivityLog[]>(`/logs?limit=${limit}`);
+  },
+
   getFilms(params?: { genre?: string; year?: string; sort?: string; page?: number; limit?: number }) {
     const qs = new URLSearchParams();
     if (params?.genre) qs.set('genre', params.genre);
@@ -150,4 +206,3 @@ export const api = {
     });
   },
 };
-

@@ -6,10 +6,14 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { UploadModule } from './upload/upload.module';
 import { SettingsModule } from './settings/settings.module';
 import { GenresModule } from './genres/genres.module';
+import { AuthModule } from './auth/auth.module';
+import { LogsModule } from './logs/logs.module';
 import { Film } from './films/entities/film.entity';
 import { Review } from './reviews/entities/review.entity';
 import { SiteSetting } from './settings/entities/site-setting.entity';
 import { Genre } from './genres/entities/genre.entity';
+import { User } from './auth/entities/user.entity';
+import { ActivityLog } from './logs/entities/activity-log.entity';
 
 @Module({
   imports: [
@@ -23,7 +27,7 @@ import { Genre } from './genres/entities/genre.entity';
         return {
           type: 'postgres',
           url: config.get<string>('DATABASE_URL'),
-          entities: [Film, Review, SiteSetting, Genre],
+          entities: [Film, Review, SiteSetting, Genre, User, ActivityLog],
           synchronize: true,
           ssl: useSsl ? { rejectUnauthorized: false } : false,
         };
@@ -34,6 +38,8 @@ import { Genre } from './genres/entities/genre.entity';
     UploadModule,
     SettingsModule,
     GenresModule,
+    LogsModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

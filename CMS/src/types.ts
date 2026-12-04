@@ -62,10 +62,33 @@ export interface Genre {
   createdAt: string;
 }
 
+export type UserRole = 'admin' | 'editor';
+export type UserStatus = 'pending' | 'active' | 'disabled';
+
+export interface CmsUser {
+  id: string;
+  username: string;
+  fullName: string;
+  role: UserRole;
+  status: UserStatus;
+  createdAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  userId: string | null;
+  username: string;
+  userRole: string;
+  action: string;
+  entityType: string;
+  entityLabel: string | null;
+  details: string | null;
+  createdAt: string;
+}
+
 export interface UploadResult {
   url: string;
   publicId: string;
   width: number;
   height: number;
 }
-

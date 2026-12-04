@@ -3,11 +3,14 @@ import {
   Controller,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { UploadService } from './upload.service';
+import { AuthUserPayload, CurrentUser, JwtAuthGuard } from '../auth/auth.guard';
+import { LogsService } from '../logs/logs.service';
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -17,8 +20,12 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 @Controller('upload')
+@UseGuards(JwtAuthGuard)
 export class UploadController {
-  constructor(private readonly uploadService: UploadService) {}
+  constructor(
+    private readonly uploadService: UploadService,
+    private readonly logsService: LogsService,
+  ) {}
 
   @Post('image')
   @UseInterceptors(
@@ -36,8 +43,20 @@ export class UploadController {
       },
     }),
   )
-  async uploadImage(@UploadedFile() file: Express.Multer.File) {
-    return this.uploadService.uploadImage(file);
+  async uploadImage(
+    @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: AuthUserPayload,
+  ) {
+    const result = await this.uploadService.uploadImage(file);
+    await this.logsService.record({
+      userId: user.sub,
+      username: user.username,
+      userRole: user.role,
+      action: 'UPLOAD_IMAGE',
+      entityType: 'media',
+      entityLabel: file.originalname,
+      details: `Uploaded still to Cloudinary (${result.publicId})`,
+    });
+    return result;
   }
 }
-
