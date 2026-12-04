@@ -2,6 +2,7 @@ import type {
   DiscoverLayout,
   Film,
   FilmsListResponse,
+  Genre,
   Review,
   SiteSettings,
   UploadResult,
@@ -129,6 +130,23 @@ export const api = {
     return request<SiteSettings>('/settings', {
       method: 'PATCH',
       body: JSON.stringify({ discoverLayout }),
+    });
+  },
+
+  getGenres() {
+    return request<Genre[]>('/genres');
+  },
+
+  createGenre(name: string) {
+    return request<Genre>('/genres', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  deleteGenre(id: string) {
+    return request<{ deleted: true; id: string }>(`/genres/${id}`, {
+      method: 'DELETE',
     });
   },
 };

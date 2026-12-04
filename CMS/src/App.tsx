@@ -11,16 +11,19 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from './api';
-import type { DiscoverLayout, Film, Review } from './types';
+import type { DiscoverLayout, Film, Genre, Review } from './types';
 import { FilmFormDialog } from './components/FilmFormDialog';
 import { ReviewFormDialog } from './components/ReviewFormDialog';
 
-type Tab = 'films' | 'reviews';
+type Tab = 'films' | 'reviews' | 'genres';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('films');
   const [films, setFilms] = useState<Film[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [newGenreName, setNewGenreName] = useState('');
+  const [creatingGenre, setCreatingGenre] = useState(false);
   const [discoverLayout, setDiscoverLayout] = useState<DiscoverLayout>('reel');
   const [savingLayout, setSavingLayout] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -37,14 +40,16 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const [filmsRes, reviewsRes, settingsRes] = await Promise.all([
+      const [filmsRes, reviewsRes, settingsRes, genresRes] = await Promise.all([
         api.getFilms({ limit: 100, sort: 'newest' }),
         api.getReviews(),
         api.getSettings(),
+        api.getGenres(),
       ]);
       setFilms(filmsRes.items);
       setReviews(reviewsRes);
       setDiscoverLayout(settingsRes.discoverLayout);
+      setGenres(genresRes);
     } catch (err) {
       setError(
         err instanceof Error
@@ -94,6 +99,33 @@ export function App() {
     }
   }
 
+  async function handleCreateGenre(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = newGenreName.trim();
+    if (!trimmed) return;
+    setCreatingGenre(true);
+    setError(null);
+    try {
+      await api.createGenre(trimmed);
+      setNewGenreName('');
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create genre');
+    } finally {
+      setCreatingGenre(false);
+    }
+  }
+
+  async function handleDeleteGenre(genre: Genre) {
+    if (!window.confirm(`Delete genre "${genre.name}"?`)) return;
+    try {
+      await api.deleteGenre(genre.id);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete genre');
+    }
+  }
+
   async function handleDeleteReview(review: Review) {
     if (!window.confirm(`Delete review "${review.headline}" by ${review.reviewerName}?`)) return;
     try {
@@ -127,6 +159,13 @@ export function App() {
               onClick={() => setTab('reviews')}
             >
               Reviews ({reviews.length})
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${tab === 'genres' ? 'active' : ''}`}
+              onClick={() => setTab('genres')}
+            >
+              Genres ({genres.length})
             </button>
           </nav>
         </div>
@@ -314,7 +353,7 @@ export function App() {
               )}
             </div>
           </section>
-        ) : (
+        ) : tab === 'reviews' ? (
           <section aria-labelledby="reviews-heading">
             <div className="toolbar">
               <h1 id="reviews-heading">Reviews</h1>
@@ -402,12 +441,82 @@ export function App() {
               )}
             </div>
           </section>
+        ) : (
+          <section aria-labelledby="genres-heading">
+            <div className="toolbar">
+              <h1 id="genres-heading">Genres</h1>
+              <form
+                onSubmit={handleCreateGenre}
+                style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}
+              >
+                <input
+                  type="text"
+                  value={newGenreName}
+                  onChange={(e) => setNewGenreName(e.target.value)}
+                  placeholder="New genre name (e.g. Thriller)"
+                  aria-label="New genre name"
+                  required
+                  style={{
+                    border: '1px solid var(--border-strong)',
+                    borderRadius: '6px',
+                    padding: '0.5rem 0.75rem',
+                    minWidth: '220px',
+                    background: '#fff',
+                  }}
+                />
+                <button type="submit" className="btn btn-primary" disabled={creatingGenre}>
+                  <Plus size={16} />
+                  {creatingGenre ? 'Adding...' : 'Add genre'}
+                </button>
+              </form>
+            </div>
+
+            <div className="table-wrap">
+              {loading ? (
+                <div className="empty-state">Loading genres...</div>
+              ) : genres.length === 0 ? (
+                <div className="empty-state">No genres yet. Create your first genre above.</div>
+              ) : (
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Genre</th>
+                      <th>Slug</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {genres.map((g) => (
+                      <tr key={g.id}>
+                        <td>
+                          <strong>{g.name}</strong>
+                        </td>
+                        <td style={{ color: 'var(--text-secondary)' }}>{g.slug}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            title="Delete genre"
+                            onClick={() => handleDeleteGenre(g)}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
         )}
       </main>
 
       <FilmFormDialog
         open={filmDialogOpen}
         film={editingFilm}
+        genres={genres}
+        onGenreCreated={(created) => setGenres((prev) => [...prev, created])}
         onClose={() => setFilmDialogOpen(false)}
         onSaved={loadData}
       />

@@ -55,6 +55,13 @@ export interface SiteSettings {
   updatedAt: string;
 }
 
+export interface Genre {
+  id: string;
+  name: string;
+  slug: string;
+  createdAt: string;
+}
+
 export interface UploadResult {
   url: string;
   publicId: string;

@@ -1,17 +1,27 @@
 import { useEffect, useId, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { api } from '../api';
-import type { Film } from '../types';
+import type { Film, Genre } from '../types';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { SearchableGenreSelect } from './SearchableGenreSelect';
 
 interface FilmFormDialogProps {
   open: boolean;
   film: Film | null;
+  genres: Genre[];
+  onGenreCreated?: (genre: Genre) => void;
   onClose: () => void;
   onSaved: () => void;
 }
 
-export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogProps) {
+export function FilmFormDialog({
+  open,
+  film,
+  genres,
+  onGenreCreated,
+  onClose,
+  onSaved,
+}: FilmFormDialogProps) {
   const fieldPrefix = useId();
 
   const [title, setTitle] = useState('');
@@ -149,14 +159,12 @@ export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogP
 
             <div className="field">
               <label htmlFor={`${fieldPrefix}-genre`}>Genre *</label>
-              <input
+              <SearchableGenreSelect
                 id={`${fieldPrefix}-genre`}
-                name="genre"
-                type="text"
-                required
                 value={genre}
-                onChange={(e) => setGenre(e.target.value)}
-                placeholder="Drama, Comedy..."
+                genres={genres}
+                onChange={setGenre}
+                onGenreCreated={onGenreCreated}
               />
             </div>
 
