@@ -95,60 +95,64 @@ function ReelSlides({
           <CarouselItem key={film.id}>
             <article className={`film-card ${isFeatured ? 'featured' : ''}`}>
               <div className="film-card-upper">
-                <div className="film-card-top">
-                  <h3 className="film-card-title">
-                    <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
-                  </h3>
-                  <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
-                </div>
+                <div className="film-card-upper-inner">
+                  <div className="film-card-top">
+                    <h3 className="film-card-title">
+                      <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
+                    </h3>
+                    <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+                  </div>
 
-                <div className="film-card-media">
-                  <Link
-                    href={`/films/${film.slug}?from=${source}`}
-                    className="film-card-img-frame"
-                    style={{ display: 'block' }}
-                  >
-                    <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
-                  </Link>
+                  <div className="film-card-media">
+                    <Link
+                      href={`/films/${film.slug}?from=${source}`}
+                      className="film-card-img-frame"
+                      style={{ display: 'block' }}
+                    >
+                      <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
+                    </Link>
+                  </div>
                 </div>
               </div>
 
               <div className="film-card-lower">
-                <div>
-                  <div className="film-card-meta">
-                    {film.releaseYear} &middot; {film.genre}
-                    {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
+                <div className="film-card-lower-inner">
+                  <div>
+                    <div className="film-card-meta">
+                      {film.releaseYear} &middot; {film.genre}
+                      {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
+                    </div>
+                    {isFeatured ? (
+                      <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
+                        Read review
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="card-link"
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          cursor: 'pointer',
+                          color: 'inherit',
+                        }}
+                        onClick={() => onOpenNote(film)}
+                      >
+                        View note
+                      </button>
+                    )}
                   </div>
-                  {isFeatured ? (
-                    <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
-                      Read review
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className="card-link"
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        cursor: 'pointer',
-                        color: 'inherit',
-                      }}
-                      onClick={() => onOpenNote(film)}
-                    >
-                      View note
-                    </button>
-                  )}
-                </div>
 
-                <button
-                  type="button"
-                  className="menu-dots-btn"
-                  aria-label={`More options for ${film.title}`}
-                  onClick={() => onOpenNote(film)}
-                >
-                  <MoreVertical size={16} />
-                </button>
+                  <button
+                    type="button"
+                    className="menu-dots-btn"
+                    aria-label={`More options for ${film.title}`}
+                    onClick={() => onOpenNote(film)}
+                  >
+                    <MoreVertical size={16} />
+                  </button>
+                </div>
               </div>
             </article>
           </CarouselItem>
@@ -365,60 +369,64 @@ export function DiscoverFilms({
                     className={`film-card ${isFeatured ? 'featured' : ''}`}
                   >
                     <div className="film-card-upper">
-                      <div className="film-card-top">
-                        <h3 className="film-card-title">
-                          <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
-                        </h3>
-                        <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
-                      </div>
+                      <div className="film-card-upper-inner">
+                        <div className="film-card-top">
+                          <h3 className="film-card-title">
+                            <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
+                          </h3>
+                          <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+                        </div>
 
-                      <div className="film-card-media">
-                        <Link
-                          href={`/films/${film.slug}?from=${source}`}
-                          className="film-card-img-frame"
-                          style={{ display: 'block' }}
-                        >
-                          <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
-                        </Link>
+                        <div className="film-card-media">
+                          <Link
+                            href={`/films/${film.slug}?from=${source}`}
+                            className="film-card-img-frame"
+                            style={{ display: 'block' }}
+                          >
+                            <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
+                          </Link>
+                        </div>
                       </div>
                     </div>
 
                     <div className="film-card-lower">
-                      <div>
-                        <div className="film-card-meta">
-                          {film.releaseYear} &middot; {film.genre}
-                          {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
+                      <div className="film-card-lower-inner">
+                        <div>
+                          <div className="film-card-meta">
+                            {film.releaseYear} &middot; {film.genre}
+                            {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
+                          </div>
+                          {isFeatured ? (
+                            <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
+                              Read review
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              className="card-link"
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                padding: 0,
+                                cursor: 'pointer',
+                                color: 'inherit',
+                              }}
+                              onClick={() => setNoteFilm(film)}
+                            >
+                              View note
+                            </button>
+                          )}
                         </div>
-                        {isFeatured ? (
-                          <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
-                            Read review
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            className="card-link"
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 0,
-                              cursor: 'pointer',
-                              color: 'inherit',
-                            }}
-                            onClick={() => setNoteFilm(film)}
-                          >
-                            View note
-                          </button>
-                        )}
-                      </div>
 
-                      <button
-                        type="button"
-                        className="menu-dots-btn"
-                        aria-label={`Editorial note for ${film.title}`}
-                        onClick={() => setNoteFilm(film)}
-                      >
-                        <MoreVertical size={16} />
-                      </button>
+                        <button
+                          type="button"
+                          className="menu-dots-btn"
+                          aria-label={`Editorial note for ${film.title}`}
+                          onClick={() => setNoteFilm(film)}
+                        >
+                          <MoreVertical size={16} />
+                        </button>
+                      </div>
                     </div>
                   </article>
                 );
