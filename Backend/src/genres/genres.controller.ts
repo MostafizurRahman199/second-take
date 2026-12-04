@@ -21,3 +21,4 @@ export class GenresController {
     return this.genresService.remove(id);
   }
 }
+

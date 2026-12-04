@@ -6,3 +6,4 @@ export class CreateGenreDto {
   @MaxLength(80)
   name: string;
 }
+

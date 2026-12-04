@@ -11,3 +11,4 @@ import { GenresController } from './genres.controller';
   exports: [GenresService, TypeOrmModule],
 })
 export class GenresModule {}
+
