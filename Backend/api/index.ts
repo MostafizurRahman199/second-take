@@ -52,6 +52,15 @@ async function bootstrap() {
 }
 
 export default async function handler(req: Request, res: Response) {
-  await bootstrap();
-  server(req, res);
+  try {
+    await bootstrap();
+    server(req, res);
+  } catch (err: any) {
+    console.error('Serverless handler error:', err);
+    res.status(500).json({
+      ok: false,
+      error: err?.message || 'Unknown bootstrap error',
+      name: err?.name,
+    });
+  }
 }
