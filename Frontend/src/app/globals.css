@@ -354,14 +354,51 @@ select:focus-visible {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 61;
-  width: calc(100% - 2rem);
-  max-width: 440px;
+  width: min(92vw, 760px);
+  max-width: 760px;
+  aspect-ratio: 16 / 9;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 1.5rem;
   box-shadow: 0 24px 48px rgba(34, 32, 29, 0.18);
   animation: shadcn-dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.note-dialog-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.note-dialog-header {
+  flex-shrink: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.note-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 0.35rem 1rem 0;
+  font-size: 0.925rem;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-line;
+}
+
+.note-dialog-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
 }
 
 .shadcn-dialog-title {
@@ -887,6 +924,11 @@ dialog.note-dialog::backdrop {
 
   .reel-arrows-mobile {
     display: inline-flex;
+  }
+
+  .shadcn-dialog-content {
+    aspect-ratio: auto;
+    max-height: 85vh;
   }
 
   .reviews-layout {

@@ -383,15 +383,17 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
       <Dialog open={Boolean(noteFilm)} onOpenChange={(open) => !open && setNoteFilm(null)}>
         <DialogContent>
           {noteFilm && (
-            <div>
-              <div className="eyebrow" style={{ marginBottom: '0.2rem' }}>
-                Editorial Note
+            <div className="note-dialog-shell">
+              <div className="note-dialog-header">
+                <div className="eyebrow" style={{ marginBottom: '0.2rem' }}>
+                  Editorial Note
+                </div>
+                <DialogTitle>{noteFilm.title}</DialogTitle>
               </div>
-              <DialogTitle>{noteFilm.title}</DialogTitle>
-              <p style={{ fontSize: '0.925rem', color: 'var(--text)', margin: '0.85rem 0 1.35rem' }}>
+              <div className="note-dialog-body">
                 {noteFilm.editorialNote || noteFilm.synopsis}
-              </p>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              </div>
+              <div className="note-dialog-footer">
                 <button type="button" className="page-btn" onClick={() => setNoteFilm(null)}>
                   Close
                 </button>
