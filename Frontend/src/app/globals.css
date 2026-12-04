@@ -865,13 +865,15 @@ select:focus-visible {
 
 .reviews-layout {
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 2rem;
+  grid-template-columns: 230px 1fr;
+  gap: 2.25rem;
+  align-items: start;
 }
 
 .reviews-summary {
   border-right: 1px solid var(--border);
-  padding-right: 1.5rem;
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  align-self: start;
 }
 
 .reviews-count-text {
@@ -941,11 +943,12 @@ select:focus-visible {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 1.05rem;
   border-radius: 4px;
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .spoiler-btn:hover {
@@ -1090,7 +1093,19 @@ dialog.note-dialog::backdrop {
     border-right: none;
     border-bottom: 1px solid var(--border);
     padding-right: 0;
-    padding-bottom: 1rem;
+    padding-bottom: 1.15rem;
+  }
+
+  .subratings-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .spoiler-btn {
+    width: 100%;
+    text-align: center;
+    padding: 0.65rem 1rem;
   }
 }
 
