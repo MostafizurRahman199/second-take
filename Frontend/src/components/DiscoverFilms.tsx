@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Film as FilmIcon, MoreVertical } from 'lucide-react';
 import type { DiscoverLayout, Film, FilmsListResponse } from '@/types';
@@ -27,6 +27,52 @@ import {
 interface DiscoverFilmsProps {
   initialData: FilmsListResponse;
   layout?: DiscoverLayout;
+}
+
+function getPaginationItems(current: number, total: number): (number | 'ellipsis')[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+
+  const items: (number | 'ellipsis')[] = [1];
+
+  if (current > 3) {
+    items.push('ellipsis');
+  }
+
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  for (let p = start; p <= end; p += 1) {
+    items.push(p);
+  }
+
+  if (current < total - 2) {
+    items.push('ellipsis');
+  }
+
+  items.push(total);
+  return items;
+}
+
+function FilmCardSkeleton() {
+  return (
+    <div className="film-card skeleton-card" aria-hidden="true">
+      <div className="film-card-top">
+        <div className="skeleton-bar" style={{ width: '58%', height: '20px' }} />
+        <div className="skeleton-bar" style={{ width: '72px', height: '14px' }} />
+      </div>
+      <div className="film-card-media">
+        <div className="film-card-img-frame skeleton-shimmer" />
+      </div>
+      <div className="film-card-bottom">
+        <div style={{ width: '65%', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <div className="skeleton-bar" style={{ width: '75%', height: '12px' }} />
+          <div className="skeleton-bar" style={{ width: '45%', height: '12px' }} />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ReelSlides({
@@ -113,32 +159,56 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
   const [year, setYear] = useState('all');
   const [sort, setSort] = useState('highest_rated');
   const [page, setPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
   const view = layout;
 
   const [noteFilm, setNoteFilm] = useState<Film | null>(null);
+  const isFirstRender = useRef(true);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const genreId = useId();
   const yearId = useId();
   const sortId = useId();
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
     let active = true;
     const limit = view === 'reel' ? 12 : 6;
-    getFilms({ genre, year, sort, page, limit }).then((res) => {
-      if (active) {
-        setData(res);
-      }
-    });
+    setIsLoading(true);
+
+    getFilms({ genre, year, sort, page, limit })
+      .then((res) => {
+        if (active) {
+          setData(res);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+
     return () => {
       active = false;
     };
   }, [genre, year, sort, page, view]);
 
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   const startItem = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1;
   const endItem = Math.min(data.page * data.limit, data.total);
+  const paginationItems = getPaginationItems(page, data.totalPages);
+  const transitionKey = `${genre}-${year}-${sort}-${page}-${view}`;
 
   return (
-    <section className="discover-section" aria-labelledby="discover-heading">
+    <section ref={sectionRef} className="discover-section" aria-labelledby="discover-heading">
       <div className="container">
         <div className="discover-header">
           <div>
@@ -220,8 +290,32 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
           </div>
         </div>
 
-        {data.items.length === 0 ? (
+        {isLoading ? (
+          view === 'list' ? (
+            <div className="films-list" aria-busy="true" aria-label="Loading films">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="film-list-row" aria-hidden="true">
+                  <div className="film-list-left" style={{ width: '60%' }}>
+                    <div className="film-list-thumb skeleton-shimmer" />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                      <div className="skeleton-bar" style={{ width: '48%', height: '16px' }} />
+                      <div className="skeleton-bar" style={{ width: '28%', height: '12px' }} />
+                    </div>
+                  </div>
+                  <div className="skeleton-bar" style={{ width: '80px', height: '14px' }} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="films-grid" aria-busy="true" aria-label="Loading films">
+              {Array.from({ length: view === 'reel' ? 3 : 6 }).map((_, i) => (
+                <FilmCardSkeleton key={i} />
+              ))}
+            </div>
+          )
+        ) : data.items.length === 0 ? (
           <div
+            className="discover-fade-in"
             style={{
               padding: '3rem 1.5rem',
               textAlign: 'center',
@@ -234,24 +328,26 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
             <p style={{ margin: 0 }}>No films match your current filters.</p>
           </div>
         ) : view === 'reel' ? (
-          <Carousel autoplayDelay={4200}>
-            <div className="reel-wrapper">
-              <CarouselPrevious className="reel-arrow-desktop" />
-              <ReelSlides items={data.items} onOpenNote={setNoteFilm} />
-              <CarouselNext className="reel-arrow-desktop" />
-            </div>
-
-            <div className="reel-footer">
-              <CarouselDots titles={data.items.map((f) => f.title)} />
-              <div className="reel-arrows-mobile">
-                <CarouselPrevious />
-                <CarouselNext />
+          <div key={transitionKey} className="discover-fade-in">
+            <Carousel autoplayDelay={4200}>
+              <div className="reel-wrapper">
+                <CarouselPrevious className="reel-arrow-desktop" />
+                <ReelSlides items={data.items} onOpenNote={setNoteFilm} />
+                <CarouselNext className="reel-arrow-desktop" />
               </div>
-            </div>
-          </Carousel>
+
+              <div className="reel-footer">
+                <CarouselDots titles={data.items.map((f) => f.title)} />
+                <div className="reel-arrows-mobile">
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </div>
+              </div>
+            </Carousel>
+          </div>
         ) : view === 'grid' ? (
           <>
-            <div className="films-grid">
+            <div key={transitionKey} className="films-grid discover-fade-in">
               {data.items.map((film, idx) => {
                 const isFeatured = idx === 0 && page === 1;
                 return (
@@ -328,27 +424,33 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                   type="button"
                   className="page-btn"
                   disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => handlePageChange(Math.max(1, page - 1))}
                 >
                   &larr; Previous
                 </button>
 
-                {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`page-btn ${p === page ? 'active' : ''}`}
-                    onClick={() => setPage(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {paginationItems.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
+                      &hellip;
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      className={`page-btn ${item === page ? 'active' : ''}`}
+                      onClick={() => handlePageChange(item)}
+                    >
+                      {item}
+                    </button>
+                  ),
+                )}
 
                 <button
                   type="button"
                   className="page-btn"
                   disabled={page >= data.totalPages}
-                  onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
+                  onClick={() => handlePageChange(Math.min(data.totalPages, page + 1))}
                 >
                   Next &rarr;
                 </button>
@@ -356,27 +458,74 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
             </div>
           </>
         ) : (
-          <div className="films-list">
-            {data.items.map((film) => (
-              <Link key={film.id} href={`/films/${film.slug}`} className="film-list-row">
-                <div className="film-list-left">
-                  <img
-                    src={film.stillImageUrl}
-                    alt={film.title}
-                    className="film-list-thumb"
-                    loading="lazy"
-                  />
-                  <div>
-                    <h3 className="film-list-title">{film.title}</h3>
-                    <div className="film-list-meta">
-                      {film.releaseYear} &middot; {film.genre}
+          <>
+            <div key={transitionKey} className="films-list discover-fade-in">
+              {data.items.map((film) => (
+                <Link key={film.id} href={`/films/${film.slug}`} className="film-list-row">
+                  <div className="film-list-left">
+                    <img
+                      src={film.stillImageUrl}
+                      alt={film.title}
+                      className="film-list-thumb"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h3 className="film-list-title">{film.title}</h3>
+                      <div className="film-list-meta">
+                        {film.releaseYear} &middot; {film.genre}
+                      </div>
                     </div>
                   </div>
+                  <StarRating rating={film.averageRating} size={14} />
+                </Link>
+              ))}
+            </div>
+
+            {data.totalPages > 1 && (
+              <div className="pagination-bar">
+                <span>
+                  Showing {startItem}&ndash;{endItem} of {data.total} films
+                </span>
+
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    className="page-btn"
+                    disabled={page <= 1}
+                    onClick={() => handlePageChange(Math.max(1, page - 1))}
+                  >
+                    &larr; Previous
+                  </button>
+
+                  {paginationItems.map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
+                        &hellip;
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`page-btn ${item === page ? 'active' : ''}`}
+                        onClick={() => handlePageChange(item)}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+
+                  <button
+                    type="button"
+                    className="page-btn"
+                    disabled={page >= data.totalPages}
+                    onClick={() => handlePageChange(Math.min(data.totalPages, page + 1))}
+                  >
+                    Next &rarr;
+                  </button>
                 </div>
-                <StarRating rating={film.averageRating} size={14} />
-              </Link>
-            ))}
-          </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
