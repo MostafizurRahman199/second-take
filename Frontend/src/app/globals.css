@@ -797,6 +797,11 @@ select:focus-visible {
   font-size: 1.25rem;
   font-weight: 400;
   margin: 0;
+  transition: color 0.15s ease;
+}
+
+.film-list-row:hover .film-list-title {
+  color: #a33c32;
 }
 
 .film-list-meta {
