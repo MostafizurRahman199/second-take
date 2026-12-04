@@ -227,7 +227,13 @@ dialog::backdrop {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 8px;
+  overflow: hidden;
+}
+
+.table-scroll {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -842,25 +848,78 @@ tr:last-child td {
 
   .cms-sidebar {
     display: none;
-    position: fixed;
-    top: 60px;
-    left: 0;
-    bottom: 0;
-    z-index: 40;
-    height: auto;
-    box-shadow: 12px 0 28px rgba(34, 32, 29, 0.14);
-  }
-
-  .cms-sidebar.open {
-    display: flex;
   }
 
   .cms-content {
-    padding: 1.5rem 1.25rem 3rem;
+    padding: 1.5rem 1rem 3rem;
+    overflow-x: hidden;
   }
 
   .charts-grid {
     grid-template-columns: 1fr;
+  }
+
+  .search-box {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .recent-log-row {
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Shadcn Sheet (Mobile Sidebar Drawer) */
+.shadcn-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(34, 32, 29, 0.45);
+  animation: shadcn-fade-in 0.18s ease;
+}
+
+.shadcn-sheet-content {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 71;
+  width: min(82vw, 290px);
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  box-shadow: 16px 0 36px rgba(34, 32, 29, 0.18);
+  animation: shadcn-sheet-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 0.25rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.shadcn-sheet-title {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+@keyframes shadcn-sheet-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 

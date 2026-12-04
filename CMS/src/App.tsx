@@ -34,6 +34,7 @@ import { FilmFormDialog } from './components/FilmFormDialog';
 import { ReviewFormDialog } from './components/ReviewFormDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaginationBar, SearchBar, paginate } from './components/TableControls';
+import { Sheet, SheetContent, SheetTitle } from './components/ui/sheet';
 
 type Tab = 'dashboard' | 'films' | 'reviews' | 'genres' | 'users' | 'logs';
 const PAGE_SIZE = 20;
@@ -330,6 +331,57 @@ export function App() {
     { id: 'logs', label: 'Activity Logs', icon: <Activity size={17} /> },
   ];
 
+  const sidebarNavContent = (
+    <>
+      <nav className="sidebar-nav" aria-label="CMS sections">
+        {navItems
+          .filter((item) => !item.adminOnly || currentUser.role === 'admin')
+          .map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`sidebar-link ${tab === item.id ? 'active' : ''}`}
+              onClick={() => {
+                setTab(item.id);
+                setSidebarOpen(false);
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
+              {item.badge !== undefined && (
+                <span className={`sidebar-count ${item.id === 'users' ? 'pending' : ''}`}>
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <div className="user-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, fontSize: '0.85rem' }}>
+            <ShieldCheck size={15} style={{ color: 'var(--accent)' }} />
+            <span>{currentUser.fullName}</span>
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
+            @{currentUser.username} &middot; {currentUser.role}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn"
+          style={{ width: '100%', justifyContent: 'center' }}
+          onClick={handleLogout}
+        >
+          <LogOut size={15} />
+          Logout
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <div className="cms-shell">
       <div className="mobile-topbar">
@@ -340,65 +392,39 @@ export function App() {
         <button
           type="button"
           className="btn"
-          aria-label="Toggle navigation"
-          onClick={() => setSidebarOpen((prev) => !prev)}
+          aria-label="Open navigation menu"
+          onClick={() => setSidebarOpen(true)}
         >
-          {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
+          <Menu size={18} />
         </button>
       </div>
 
-      <aside className={`cms-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="CMS Sidebar">
+      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetContent>
+          <div className="sheet-header">
+            <div>
+              <SheetTitle className="brand-title">Second Take</SheetTitle>
+              <span className="brand-badge">Editorial CMS</span>
+            </div>
+            <button
+              type="button"
+              className="btn"
+              aria-label="Close navigation menu"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          {sidebarNavContent}
+        </SheetContent>
+      </Sheet>
+
+      <aside className="cms-sidebar" aria-label="CMS Sidebar">
         <div className="sidebar-brand">
           <div className="brand-title">Second Take</div>
           <span className="brand-badge">Editorial CMS</span>
         </div>
-
-        <nav className="sidebar-nav" aria-label="CMS sections">
-          {navItems
-            .filter((item) => !item.adminOnly || currentUser.role === 'admin')
-            .map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`sidebar-link ${tab === item.id ? 'active' : ''}`}
-                onClick={() => {
-                  setTab(item.id);
-                  setSidebarOpen(false);
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
-                  {item.icon}
-                  <span>{item.label}</span>
-                </span>
-                {item.badge !== undefined && (
-                  <span className={`sidebar-count ${item.id === 'users' ? 'pending' : ''}`}>
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            ))}
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="user-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600, fontSize: '0.85rem' }}>
-              <ShieldCheck size={15} style={{ color: 'var(--accent)' }} />
-              <span>{currentUser.fullName}</span>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.15rem' }}>
-              @{currentUser.username} &middot; {currentUser.role}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn"
-            style={{ width: '100%', justifyContent: 'center' }}
-            onClick={handleLogout}
-          >
-            <LogOut size={15} />
-            Logout
-          </button>
-        </div>
+        {sidebarNavContent}
       </aside>
 
       <main className="cms-content">
@@ -460,19 +486,20 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Still</th>
-                        <th>Title</th>
-                        <th>Details</th>
-                        <th>Rating</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedFilms.map((film) => (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Still</th>
+                          <th>Title</th>
+                          <th>Details</th>
+                          <th>Rating</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedFilms.map((film) => (
                       <tr key={film.id}>
                         <td>
                           <img
@@ -555,6 +582,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                  </div>
                 <PaginationBar
                   total={filteredFilms.length}
                   page={filmsPage}
@@ -604,19 +632,20 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Film</th>
-                        <th>Reviewer &amp; Headline</th>
-                        <th>Breakdown</th>
-                        <th>Overall</th>
-                        <th>Spoilers</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedReviews.map((review) => (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Film</th>
+                          <th>Reviewer &amp; Headline</th>
+                          <th>Breakdown</th>
+                          <th>Overall</th>
+                          <th>Spoilers</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedReviews.map((review) => (
                       <tr key={review.id}>
                         <td>
                           <strong>{review.film?.title ?? 'Film'}</strong>
@@ -664,6 +693,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                  </div>
                 <PaginationBar
                   total={filteredReviews.length}
                   page={reviewsPage}
@@ -726,16 +756,17 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Genre</th>
-                        <th>Slug</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedGenres.map((g) => (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Genre</th>
+                          <th>Slug</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedGenres.map((g) => (
                       <tr key={g.id}>
                         <td>
                           <strong>{g.name}</strong>
@@ -755,6 +786,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                  </div>
                 <PaginationBar
                   total={filteredGenres.length}
                   page={genresPage}
@@ -792,19 +824,20 @@ export function App() {
                 <div className="empty-state">No users match your search.</div>
               ) : (
                 <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Name</th>
-                        <th>Username</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedUsers.map((u) => (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Username</th>
+                          <th>Role</th>
+                          <th>Status</th>
+                          <th>Created</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedUsers.map((u) => (
                     <tr key={u.id}>
                       <td>
                         <strong>{u.fullName}</strong>
@@ -859,6 +892,7 @@ export function App() {
                   ))}
                 </tbody>
               </table>
+                  </div>
               <PaginationBar
                 total={filteredUsers.length}
                 page={usersPage}
@@ -896,18 +930,19 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Time</th>
-                        <th>User</th>
-                        <th>Action</th>
-                        <th>Target</th>
-                        <th>Details</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {pagedLogs.map((log) => (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>User</th>
+                          <th>Action</th>
+                          <th>Target</th>
+                          <th>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {pagedLogs.map((log) => (
                       <tr key={log.id}>
                         <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                           {new Date(log.createdAt).toLocaleString()}
@@ -927,6 +962,7 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                  </div>
                 <PaginationBar
                   total={filteredLogs.length}
                   page={logsPage}
