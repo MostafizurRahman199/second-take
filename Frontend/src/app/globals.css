@@ -354,10 +354,10 @@ select:focus-visible {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 61;
-  width: min(92vw, 760px);
-  max-width: 760px;
+  width: min(94vw, 960px);
+  max-width: 960px;
   aspect-ratio: 16 / 9;
-  max-height: 85vh;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
   background: var(--surface);
