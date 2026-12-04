@@ -59,17 +59,29 @@ function getPaginationItems(current: number, total: number): (number | 'ellipsis
 function FilmCardSkeleton() {
   return (
     <div className="film-card skeleton-card" aria-hidden="true">
-      <div className="film-card-top">
-        <div className="skeleton-bar" style={{ width: '58%', height: '20px' }} />
-        <div className="skeleton-bar" style={{ width: '72px', height: '14px' }} />
+      <div className="film-card-upper">
+        <div className="film-card-upper-inner">
+          <div className="film-card-top">
+            <div className="skeleton-bar" style={{ width: '58%', height: '22px' }} />
+            <div className="skeleton-bar" style={{ width: '76px', height: '14px' }} />
+          </div>
+          <div className="film-card-media">
+            <div className="film-card-img-frame">
+              <div
+                className="skeleton-shimmer"
+                style={{ width: '100%', aspectRatio: '16 / 10' }}
+              />
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="film-card-media">
-        <div className="film-card-img-frame skeleton-shimmer" />
-      </div>
-      <div className="film-card-bottom">
-        <div style={{ width: '65%', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <div className="skeleton-bar" style={{ width: '75%', height: '12px' }} />
-          <div className="skeleton-bar" style={{ width: '45%', height: '12px' }} />
+      <div className="film-card-lower">
+        <div className="film-card-lower-inner">
+          <div style={{ width: '65%', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <div className="skeleton-bar" style={{ width: '72%', height: '12px' }} />
+            <div className="skeleton-bar" style={{ width: '44%', height: '12px' }} />
+          </div>
+          <div className="skeleton-bar" style={{ width: '10px', height: '18px' }} />
         </div>
       </div>
     </div>
@@ -212,7 +224,6 @@ export function DiscoverFilms({
 
   function handlePageChange(nextPage: number) {
     setPage(nextPage);
-    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   const startItem = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1;
