@@ -48,9 +48,9 @@ select:focus-visible {
 }
 
 .container {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 48px;
 }
 
 /* Header */
@@ -63,21 +63,28 @@ select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: 72px;
 }
 
 .brand-wordmark {
   font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  line-height: 32px;
+  letter-spacing: -0.65px;
+  font-weight: 400;
+  color: #24211f;
 }
 
 .nav-link {
-  font-size: 0.875rem;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
   font-weight: 500;
-  color: var(--text);
-  padding: 0.35rem 0.5rem;
+  color: #24211f;
+  padding: 12px 8px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .nav-link:hover {
@@ -158,11 +165,12 @@ select:focus-visible {
 }
 
 .hero-image-wrap {
-  border-radius: 4px;
+  border-radius: 0;
   overflow: hidden;
   border: 1px solid var(--border);
+  padding: 1px;
   aspect-ratio: 16 / 10;
-  background: var(--surface-cream);
+  background: #efeae0;
 }
 
 .hero-image {
@@ -811,20 +819,25 @@ select:focus-visible {
 
 /* Film Detail Page */
 .detail-page {
-  padding: 2rem 0 4.5rem;
+  padding-top: 48px;
+  padding-bottom: 64px;
 }
 
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
-  padding: 0.45rem 0.9rem;
+  padding: 12px 17px;
+  min-height: 44px;
   border-radius: 4px;
-  font-size: 0.8125rem;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
   font-weight: 500;
-  margin-bottom: 2rem;
+  color: #24211f;
+  margin-bottom: 48px;
 }
 
 .back-btn:hover {
@@ -833,58 +846,68 @@ select:focus-visible {
 
 .detail-hero {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 2.5rem;
+  grid-template-columns: 5fr 7fr;
+  gap: 48px;
   align-items: start;
-  margin-bottom: 3rem;
+  margin-bottom: 48px;
 }
 
 .detail-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  font-size: 64px;
+  line-height: 68px;
+  letter-spacing: -0.5px;
   font-weight: 400;
-  line-height: 1.05;
-  margin: 0 0 0.75rem;
+  margin: 0 0 16px;
+}
+
+.detail-hero .hero-synopsis {
+  font-size: 17px;
+  line-height: 27px;
+  margin-bottom: 0;
 }
 
 .reviews-box {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 2rem;
+  padding: 49px;
 }
 
 .reviews-heading {
   font-family: var(--font-serif);
-  font-size: 1.85rem;
+  font-size: 36px;
+  line-height: 42px;
   font-weight: 400;
-  margin: 0 0 1.25rem;
-  padding-bottom: 0.9rem;
+  margin: 0;
+  padding-bottom: 25px;
   border-bottom: 1px solid var(--border);
 }
 
 .reviews-layout {
   display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 2.25rem;
+  grid-template-columns: 4fr 8fr;
+  gap: 48px;
+  padding-top: 32px;
   align-items: start;
 }
 
 .reviews-summary {
   border-right: 1px solid var(--border);
-  padding: 0.25rem 1.5rem 0.25rem 0;
+  padding: 0 25px 0 0;
   align-self: start;
 }
 
 .reviews-count-text {
-  font-size: 0.8125rem;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text-muted);
-  margin-top: 0.4rem;
+  margin-top: 8px;
 }
 
 .review-item {
-  padding-bottom: 1.75rem;
-  margin-bottom: 1.75rem;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -895,29 +918,30 @@ select:focus-visible {
 }
 
 .reviewer-name {
-  font-size: 0.8125rem;
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.1px;
   font-weight: 500;
-  color: var(--accent);
-  margin-bottom: 0.2rem;
+  color: #a33c32;
+  margin-bottom: 4px;
 }
 
 .review-headline {
   font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-size: 26px;
+  line-height: 32px;
   font-weight: 400;
-  margin: 0 0 0.9rem;
+  margin: 0 0 24px;
 }
 
 .subratings-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 0.75rem 0;
+  gap: 32px;
+  padding: 17px 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  margin-bottom: 1rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
+  margin-bottom: 24px;
 }
 
 .subrating-item {
@@ -984,12 +1008,29 @@ dialog.note-dialog::backdrop {
 
 /* Responsive */
 @media (max-width: 860px) {
+  .container {
+    padding: 0 24px;
+  }
+
+  .site-header-inner {
+    height: 64px;
+  }
+
+  .detail-page {
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+
+  .back-btn {
+    margin-bottom: 32px;
+  }
+
   .hero-grid,
   .detail-hero {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 0.5rem;
+    gap: 16px;
   }
 
   .hero-text-col {
@@ -998,28 +1039,33 @@ dialog.note-dialog::backdrop {
 
   .hero-text-col .eyebrow {
     order: 1;
-    margin-bottom: 0.15rem;
+    margin-bottom: 0;
   }
 
   .hero-text-col .hero-title,
   .hero-text-col .detail-title {
     order: 2;
-    margin-bottom: 0.25rem;
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.25px;
+    margin-bottom: 0;
   }
 
   .hero-text-col .meta-row {
     order: 3;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0;
   }
 
   .hero-image-wrap {
     order: 4;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0;
   }
 
   .hero-text-col .hero-synopsis {
     order: 5;
-    margin-bottom: 0.85rem;
+    font-size: 15px;
+    line-height: 24px;
+    margin-bottom: 0;
   }
 
   .hero-text-col .btn-cta {
@@ -1028,11 +1074,36 @@ dialog.note-dialog::backdrop {
   }
 
   .detail-hero {
-    margin-bottom: 2rem;
+    margin-bottom: 32px;
   }
 
   .reviews-box {
-    padding: 1.35rem 1.15rem;
+    padding: 25px;
+  }
+
+  .reviews-heading {
+    font-size: 28px;
+    line-height: 34px;
+    padding-bottom: 17px;
+  }
+
+  .reviews-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 24px;
+  }
+
+  .reviews-summary {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding-right: 0;
+    padding-bottom: 25px;
+  }
+
+  .subratings-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 
   .films-grid {
