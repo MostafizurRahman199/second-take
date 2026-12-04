@@ -4,8 +4,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { FilmsModule } from './films/films.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { UploadModule } from './upload/upload.module';
+import { SettingsModule } from './settings/settings.module';
 import { Film } from './films/entities/film.entity';
 import { Review } from './reviews/entities/review.entity';
+import { SiteSetting } from './settings/entities/site-setting.entity';
 
 @Module({
   imports: [
@@ -19,7 +21,7 @@ import { Review } from './reviews/entities/review.entity';
         return {
           type: 'postgres',
           url: config.get<string>('DATABASE_URL'),
-          entities: [Film, Review],
+          entities: [Film, Review, SiteSetting],
           synchronize: true,
           ssl: useSsl ? { rejectUnauthorized: false } : false,
         };
@@ -28,6 +30,7 @@ import { Review } from './reviews/entities/review.entity';
     FilmsModule,
     ReviewsModule,
     UploadModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}

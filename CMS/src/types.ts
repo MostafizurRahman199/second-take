@@ -47,6 +47,14 @@ export interface FilmsListResponse {
   years: number[];
 }
 
+export type DiscoverLayout = 'reel' | 'grid' | 'list';
+
+export interface SiteSettings {
+  id: string;
+  discoverLayout: DiscoverLayout;
+  updatedAt: string;
+}
+
 export interface UploadResult {
   url: string;
   publicId: string;

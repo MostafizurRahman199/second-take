@@ -6,30 +6,27 @@ import {
   ChevronLeft,
   ChevronRight,
   Film as FilmIcon,
-  LayoutGrid,
-  List,
   MoreVertical,
-  Rows3,
   X,
 } from 'lucide-react';
-import type { Film, FilmsListResponse } from '@/types';
+import type { DiscoverLayout, Film, FilmsListResponse } from '@/types';
 import { getFilms } from '@/lib/api';
 import { StarRating } from './StarRating';
 
-type ViewMode = 'reel' | 'grid' | 'list';
+type ViewMode = DiscoverLayout;
 
 interface DiscoverFilmsProps {
   initialData: FilmsListResponse;
-  defaultView?: ViewMode;
+  layout?: DiscoverLayout;
 }
 
-export function DiscoverFilms({ initialData, defaultView = 'reel' }: DiscoverFilmsProps) {
+export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsProps) {
   const [data, setData] = useState<FilmsListResponse>(initialData);
   const [genre, setGenre] = useState('all');
   const [year, setYear] = useState('all');
   const [sort, setSort] = useState('highest_rated');
   const [page, setPage] = useState(1);
-  const [view, setView] = useState<ViewMode>(defaultView);
+  const view = layout;
 
   const [reelIndex, setReelIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -152,45 +149,6 @@ export function DiscoverFilms({ initialData, defaultView = 'reel' }: DiscoverFil
                 <option value="oldest">Oldest</option>
                 <option value="title">Title (A–Z)</option>
               </select>
-            </div>
-
-            <div className="view-toggle" role="group" aria-label="Layout view">
-              <button
-                type="button"
-                className={view === 'reel' ? 'active' : ''}
-                aria-label="Reel view"
-                title="Reel view"
-                onClick={() => {
-                  setView('reel');
-                  setPage(1);
-                }}
-              >
-                <Rows3 size={16} />
-              </button>
-              <button
-                type="button"
-                className={view === 'grid' ? 'active' : ''}
-                aria-label="Grid view"
-                title="Grid view"
-                onClick={() => {
-                  setView('grid');
-                  setPage(1);
-                }}
-              >
-                <LayoutGrid size={16} />
-              </button>
-              <button
-                type="button"
-                className={view === 'list' ? 'active' : ''}
-                aria-label="List view"
-                title="List view"
-                onClick={() => {
-                  setView('list');
-                  setPage(1);
-                }}
-              >
-                <List size={16} />
-              </button>
             </div>
           </div>
         </div>

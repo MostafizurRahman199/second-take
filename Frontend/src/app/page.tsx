@@ -1,15 +1,21 @@
 import Link from 'next/link';
-import { getEditorsPick, getFilms } from '@/lib/api';
+import { getEditorsPick, getFilms, getSettings } from '@/lib/api';
 import { StarRating } from '@/components/StarRating';
 import { DiscoverFilms } from '@/components/DiscoverFilms';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [editorsPick, filmsData] = await Promise.all([
+  const [editorsPick, settings] = await Promise.all([
     getEditorsPick(),
-    getFilms({ sort: 'highest_rated', page: 1, limit: 12 }),
+    getSettings(),
   ]);
+  const layout = settings.discoverLayout;
+  const filmsData = await getFilms({
+    sort: 'highest_rated',
+    page: 1,
+    limit: layout === 'reel' ? 12 : 6,
+  });
 
   return (
     <>
@@ -52,7 +58,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <DiscoverFilms initialData={filmsData} defaultView="reel" />
+      <DiscoverFilms initialData={filmsData} layout={layout} />
     </>
   );
 }

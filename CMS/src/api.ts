@@ -1,4 +1,11 @@
-import type { Film, FilmsListResponse, Review, UploadResult } from './types';
+import type {
+  DiscoverLayout,
+  Film,
+  FilmsListResponse,
+  Review,
+  SiteSettings,
+  UploadResult,
+} from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
@@ -111,6 +118,17 @@ export const api = {
     return request<UploadResult>('/upload/image', {
       method: 'POST',
       body: formData,
+    });
+  },
+
+  getSettings() {
+    return request<SiteSettings>('/settings');
+  },
+
+  updateSettings(discoverLayout: DiscoverLayout) {
+    return request<SiteSettings>('/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({ discoverLayout }),
     });
   },
 };

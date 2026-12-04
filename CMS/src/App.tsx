@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Film as FilmIcon, MessageSquarePlus, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import {
+  Film as FilmIcon,
+  LayoutGrid,
+  List,
+  MessageSquarePlus,
+  Pencil,
+  Plus,
+  Rows3,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { api } from './api';
-import type { Film, Review } from './types';
+import type { DiscoverLayout, Film, Review } from './types';
 import { FilmFormDialog } from './components/FilmFormDialog';
 import { ReviewFormDialog } from './components/ReviewFormDialog';
 
@@ -11,6 +21,8 @@ export function App() {
   const [tab, setTab] = useState<Tab>('films');
   const [films, setFilms] = useState<Film[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [discoverLayout, setDiscoverLayout] = useState<DiscoverLayout>('reel');
+  const [savingLayout, setSavingLayout] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,12 +37,14 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const [filmsRes, reviewsRes] = await Promise.all([
+      const [filmsRes, reviewsRes, settingsRes] = await Promise.all([
         api.getFilms({ limit: 100, sort: 'newest' }),
         api.getReviews(),
+        api.getSettings(),
       ]);
       setFilms(filmsRes.items);
       setReviews(reviewsRes);
+      setDiscoverLayout(settingsRes.discoverLayout);
     } catch (err) {
       setError(
         err instanceof Error
@@ -64,6 +78,19 @@ export function App() {
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete film');
+    }
+  }
+
+  async function handleLayoutChange(layout: DiscoverLayout) {
+    setSavingLayout(true);
+    setError(null);
+    try {
+      const updated = await api.updateSettings(layout);
+      setDiscoverLayout(updated.discoverLayout);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update client layout');
+    } finally {
+      setSavingLayout(false);
     }
   }
 
@@ -125,6 +152,40 @@ export function App() {
             <div className="stat-label">Editor&apos;s Pick</div>
             <div className="stat-value" style={{ fontSize: '1.35rem', paddingTop: '0.35rem' }}>
               {editorsPick ? editorsPick.title : 'None selected'}
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">
+              Client Discover Layout {savingLayout ? '(Saving...)' : ''}
+            </div>
+            <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.55rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className={`tab-btn ${discoverLayout === 'reel' ? 'active' : ''}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.7rem', minHeight: '34px' }}
+                disabled={savingLayout}
+                onClick={() => handleLayoutChange('reel')}
+              >
+                <Rows3 size={14} /> Slider
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${discoverLayout === 'grid' ? 'active' : ''}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.7rem', minHeight: '34px' }}
+                disabled={savingLayout}
+                onClick={() => handleLayoutChange('grid')}
+              >
+                <LayoutGrid size={14} /> Grid
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${discoverLayout === 'list' ? 'active' : ''}`}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.7rem', minHeight: '34px' }}
+                disabled={savingLayout}
+                onClick={() => handleLayoutChange('list')}
+              >
+                <List size={14} /> List
+              </button>
             </div>
           </div>
         </section>

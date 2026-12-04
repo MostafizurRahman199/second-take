@@ -1,3 +1,10 @@
+export type DiscoverLayout = 'reel' | 'grid' | 'list';
+
+export interface SiteSettings {
+  id: string;
+  discoverLayout: DiscoverLayout;
+}
+
 export interface Review {
   id: string;
   filmId: string;

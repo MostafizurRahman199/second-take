@@ -1,4 +1,4 @@
-import type { Film, FilmsListResponse } from '@/types';
+import type { Film, FilmsListResponse, SiteSettings } from '@/types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
 
@@ -49,5 +49,10 @@ export async function getFilms(params?: {
 
 export async function getFilmBySlug(slug: string): Promise<Film | null> {
   return fetchJson<Film>(`/films/${encodeURIComponent(slug)}`);
+}
+
+export async function getSettings(): Promise<SiteSettings> {
+  const data = await fetchJson<SiteSettings>('/settings');
+  return data ?? { id: 'default', discoverLayout: 'reel' };
 }
 
