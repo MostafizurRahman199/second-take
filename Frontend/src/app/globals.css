@@ -547,7 +547,6 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   background: #faf8f3;
-  border: 1px solid #d9d2c3;
   clip-path: polygon(
     0 0,
     100% 0,
@@ -556,12 +555,12 @@ select:focus-visible {
     6px 100%,
     0 calc(100% - 6px)
   );
-  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+  filter: drop-shadow(0 0 0.75px #cfc6b6);
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 .film-card-lower {
   background: #faf8f3;
-  border: 1px solid #d9d2c3;
   padding: 0.85rem 1.05rem;
   display: flex;
   align-items: center;
@@ -575,14 +574,15 @@ select:focus-visible {
     0 100%,
     0 6px
   );
-  transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+  filter: drop-shadow(0 0 0.75px #cfc6b6);
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 .film-card.featured .film-card-upper,
 .film-card.featured .film-card-lower {
   background: #a83226;
-  border-color: #a83226;
   color: #ffffff;
+  filter: none;
 }
 
 .film-card-top {
@@ -639,6 +639,10 @@ select:focus-visible {
   margin-top: 0.2rem;
   font-size: 0.78rem;
   font-weight: 500;
+  text-decoration: none;
+}
+
+.film-card.featured .card-link {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -646,14 +650,17 @@ select:focus-visible {
 .menu-dots-btn {
   background: transparent;
   border: none;
-  color: inherit;
+  color: #b0a89a;
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.75;
+}
+
+.film-card.featured .menu-dots-btn {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .menu-dots-btn:hover {
