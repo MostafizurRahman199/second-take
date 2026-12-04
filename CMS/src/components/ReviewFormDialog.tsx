@@ -4,6 +4,7 @@ import { api } from '../api';
 import type { Film, Review } from '../types';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { StarRatingInput } from './StarRatingInput';
 
 interface ReviewFormDialogProps {
   open: boolean;
@@ -27,9 +28,9 @@ export function ReviewFormDialog({
   const [filmId, setFilmId] = useState('');
   const [reviewerName, setReviewerName] = useState('');
   const [headline, setHeadline] = useState('');
-  const [storyRating, setStoryRating] = useState('4.5');
-  const [performancesRating, setPerformancesRating] = useState('4.5');
-  const [visualsRating, setVisualsRating] = useState('3.5');
+  const [storyRating, setStoryRating] = useState(4.5);
+  const [performancesRating, setPerformancesRating] = useState(4.5);
+  const [visualsRating, setVisualsRating] = useState(3.5);
   const [body, setBody] = useState('');
   const [spoilers, setSpoilers] = useState('');
 
@@ -42,18 +43,18 @@ export function ReviewFormDialog({
         setFilmId(review.filmId);
         setReviewerName(review.reviewerName);
         setHeadline(review.headline);
-        setStoryRating(String(review.storyRating));
-        setPerformancesRating(String(review.performancesRating));
-        setVisualsRating(String(review.visualsRating));
+        setStoryRating(Number(review.storyRating));
+        setPerformancesRating(Number(review.performancesRating));
+        setVisualsRating(Number(review.visualsRating));
         setBody(review.body);
         setSpoilers(review.spoilers ?? '');
       } else {
         setFilmId(defaultFilmId || films[0]?.id || '');
         setReviewerName('');
         setHeadline('');
-        setStoryRating('4.5');
-        setPerformancesRating('4.5');
-        setVisualsRating('4.0');
+        setStoryRating(4.5);
+        setPerformancesRating(4.5);
+        setVisualsRating(4.0);
         setBody('');
         setSpoilers('');
       }
@@ -157,50 +158,26 @@ export function ReviewFormDialog({
           </div>
 
           <div className="form-grid">
-            <div className="field">
-              <label htmlFor={`${fieldPrefix}-story`}>Story (0.5 – 5) *</label>
-              <input
-                id={`${fieldPrefix}-story`}
-                name="storyRating"
-                type="number"
-                step="0.5"
-                min="0.5"
-                max="5"
-                required
-                value={storyRating}
-                onChange={(e) => setStoryRating(e.target.value)}
-              />
-            </div>
+            <StarRatingInput
+              id={`${fieldPrefix}-story`}
+              label="Story *"
+              value={storyRating}
+              onChange={setStoryRating}
+            />
 
-            <div className="field">
-              <label htmlFor={`${fieldPrefix}-perf`}>Performances (0.5 – 5) *</label>
-              <input
-                id={`${fieldPrefix}-perf`}
-                name="performancesRating"
-                type="number"
-                step="0.5"
-                min="0.5"
-                max="5"
-                required
-                value={performancesRating}
-                onChange={(e) => setPerformancesRating(e.target.value)}
-              />
-            </div>
+            <StarRatingInput
+              id={`${fieldPrefix}-perf`}
+              label="Performances *"
+              value={performancesRating}
+              onChange={setPerformancesRating}
+            />
 
-            <div className="field">
-              <label htmlFor={`${fieldPrefix}-visuals`}>Visuals (0.5 – 5) *</label>
-              <input
-                id={`${fieldPrefix}-visuals`}
-                name="visualsRating"
-                type="number"
-                step="0.5"
-                min="0.5"
-                max="5"
-                required
-                value={visualsRating}
-                onChange={(e) => setVisualsRating(e.target.value)}
-              />
-            </div>
+            <StarRatingInput
+              id={`${fieldPrefix}-visuals`}
+              label="Visuals *"
+              value={visualsRating}
+              onChange={setVisualsRating}
+            />
           </div>
 
           <div className="field">
