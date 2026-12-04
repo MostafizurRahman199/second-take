@@ -86,8 +86,7 @@ select:focus-visible {
 
 /* Hero */
 .hero {
-  padding: 2.75rem 0 3rem;
-  border-bottom: 1px solid var(--border);
+  padding: 2.75rem 0 0;
 }
 
 .hero-grid {
@@ -95,6 +94,8 @@ select:focus-visible {
   grid-template-columns: 1fr 1.15fr;
   gap: 2.75rem;
   align-items: center;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .eyebrow {
