@@ -32,6 +32,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
 import { FilmFormDialog } from './components/FilmFormDialog';
 import { ReviewFormDialog } from './components/ReviewFormDialog';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaginationBar, SearchBar, paginate } from './components/TableControls';
 
 type Tab = 'dashboard' | 'films' | 'reviews' | 'genres' | 'users' | 'logs';
@@ -76,6 +77,13 @@ export function App() {
   const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [defaultFilmId, setDefaultFilmId] = useState<string | undefined>(undefined);
 
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
   useEffect(() => {
     const handleUnauthorized = () => {
       setCurrentUser(null);
@@ -100,9 +108,11 @@ export function App() {
     return () => window.removeEventListener('cms-unauthorized', handleUnauthorized);
   }, []);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (silent = false) => {
     if (!currentUser) return;
-    setLoading(true);
+    if (!silent) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const [filmsRes, reviewsRes, settingsRes, genresRes, logsRes, usersRes] =
@@ -146,20 +156,21 @@ export function App() {
   async function handleSetEditorsPick(film: Film) {
     try {
       await api.updateFilm(film.id, { isEditorsPick: true });
-      await loadData();
+      await loadData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update Editor’s Pick');
     }
   }
 
-  async function handleDeleteFilm(film: Film) {
-    if (!window.confirm(`Delete "${film.title}" and all its reviews?`)) return;
-    try {
-      await api.deleteFilm(film.id);
-      await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete film');
-    }
+  function handleDeleteFilm(film: Film) {
+    setConfirmState({
+      title: 'Delete film?',
+      description: `Are you sure you want to delete "${film.title}" and all of its reviews? This action cannot be undone.`,
+      onConfirm: async () => {
+        await api.deleteFilm(film.id);
+        await loadData(true);
+      },
+    });
   }
 
   async function handleCreateGenre(e: React.FormEvent) {
@@ -171,7 +182,7 @@ export function App() {
     try {
       await api.createGenre(trimmed);
       setNewGenreName('');
-      await loadData();
+      await loadData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create genre');
     } finally {
@@ -179,14 +190,15 @@ export function App() {
     }
   }
 
-  async function handleDeleteGenre(genre: Genre) {
-    if (!window.confirm(`Delete genre "${genre.name}"?`)) return;
-    try {
-      await api.deleteGenre(genre.id);
-      await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete genre');
-    }
+  function handleDeleteGenre(genre: Genre) {
+    setConfirmState({
+      title: 'Delete genre?',
+      description: `Are you sure you want to delete the genre "${genre.name}"?`,
+      onConfirm: async () => {
+        await api.deleteGenre(genre.id);
+        await loadData(true);
+      },
+    });
   }
 
   async function handleLayoutChange(layout: DiscoverLayout) {
@@ -195,7 +207,7 @@ export function App() {
     try {
       const updated = await api.updateSettings(layout);
       setDiscoverLayout(updated.discoverLayout);
-      await loadData();
+      await loadData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update client layout');
     } finally {
@@ -203,22 +215,37 @@ export function App() {
     }
   }
 
-  async function handleDeleteReview(review: Review) {
-    if (!window.confirm(`Delete review "${review.headline}" by ${review.reviewerName}?`)) return;
-    try {
-      await api.deleteReview(review.id);
-      await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete review');
-    }
+  function handleDeleteReview(review: Review) {
+    setConfirmState({
+      title: 'Delete review?',
+      description: `Are you sure you want to delete "${review.headline}" by ${review.reviewerName}? This action cannot be undone.`,
+      onConfirm: async () => {
+        await api.deleteReview(review.id);
+        await loadData(true);
+      },
+    });
   }
 
   async function handleUpdateUserStatus(user: CmsUser, status: UserStatus) {
     try {
       await api.updateUserStatus(user.id, status);
-      await loadData();
+      await loadData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update user status');
+    }
+  }
+
+  async function runConfirmAction() {
+    if (!confirmState) return;
+    setConfirmLoading(true);
+    setError(null);
+    try {
+      await confirmState.onConfirm();
+      setConfirmState(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Action failed');
+    } finally {
+      setConfirmLoading(false);
     }
   }
 
@@ -919,7 +946,7 @@ export function App() {
         genres={genres}
         onGenreCreated={(created) => setGenres((prev) => [...prev, created])}
         onClose={() => setFilmDialogOpen(false)}
-        onSaved={loadData}
+        onSaved={() => loadData(true)}
       />
 
       <ReviewFormDialog
@@ -928,7 +955,16 @@ export function App() {
         films={films}
         defaultFilmId={defaultFilmId}
         onClose={() => setReviewDialogOpen(false)}
-        onSaved={loadData}
+        onSaved={() => loadData(true)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        description={confirmState?.description ?? ''}
+        loading={confirmLoading}
+        onConfirm={runConfirmAction}
+        onClose={() => setConfirmState(null)}
       />
     </div>
   );
