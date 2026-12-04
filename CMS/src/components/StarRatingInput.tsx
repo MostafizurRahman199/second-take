@@ -125,3 +125,4 @@ export function StarRatingInput({ id, label, value, onChange }: StarRatingInputP
     </div>
   );
 }
+
