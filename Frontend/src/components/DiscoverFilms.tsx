@@ -94,24 +94,26 @@ function ReelSlides({
         return (
           <CarouselItem key={film.id}>
             <article className={`film-card ${isFeatured ? 'featured' : ''}`}>
-              <div className="film-card-top">
-                <h3 className="film-card-title">
-                  <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
-                </h3>
-                <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+              <div className="film-card-upper">
+                <div className="film-card-top">
+                  <h3 className="film-card-title">
+                    <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
+                  </h3>
+                  <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+                </div>
+
+                <div className="film-card-media">
+                  <Link
+                    href={`/films/${film.slug}?from=${source}`}
+                    className="film-card-img-frame"
+                    style={{ display: 'block' }}
+                  >
+                    <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="film-card-media">
-                <Link
-                  href={`/films/${film.slug}?from=${source}`}
-                  className="film-card-img-frame"
-                  style={{ display: 'block' }}
-                >
-                  <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
-                </Link>
-              </div>
-
-              <div className="film-card-bottom">
+              <div className="film-card-lower">
                 <div>
                   <div className="film-card-meta">
                     {film.releaseYear} &middot; {film.genre}
@@ -362,24 +364,26 @@ export function DiscoverFilms({
                     key={film.id}
                     className={`film-card ${isFeatured ? 'featured' : ''}`}
                   >
-                    <div className="film-card-top">
-                      <h3 className="film-card-title">
-                        <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
-                      </h3>
-                      <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+                    <div className="film-card-upper">
+                      <div className="film-card-top">
+                        <h3 className="film-card-title">
+                          <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
+                        </h3>
+                        <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+                      </div>
+
+                      <div className="film-card-media">
+                        <Link
+                          href={`/films/${film.slug}?from=${source}`}
+                          className="film-card-img-frame"
+                          style={{ display: 'block' }}
+                        >
+                          <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
+                        </Link>
+                      </div>
                     </div>
 
-                    <div className="film-card-media">
-                      <Link
-                        href={`/films/${film.slug}?from=${source}`}
-                        className="film-card-img-frame"
-                        style={{ display: 'block' }}
-                      >
-                        <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
-                      </Link>
-                    </div>
-
-                    <div className="film-card-bottom">
+                    <div className="film-card-lower">
                       <div>
                         <div className="film-card-meta">
                           {film.releaseYear} &middot; {film.genre}
