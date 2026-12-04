@@ -229,7 +229,14 @@ export function DiscoverFilms({
               Discover films
             </h2>
             {view === 'reel' && (
-              <p className="section-subtitle">Auto-looping reel &middot; Hover to pause</p>
+              <>
+                <p className="section-subtitle subtitle-desktop">
+                  Auto-looping reel &middot; Hover to pause
+                </p>
+                <p className="section-subtitle subtitle-mobile">
+                  Auto-looping reel &middot; Use arrows to step
+                </p>
+              </>
             )}
           </div>
 
@@ -441,37 +448,43 @@ export function DiscoverFilms({
               <div className="pagination-controls">
                 <button
                   type="button"
-                  className="page-btn"
+                  className="page-btn page-prev-btn"
                   disabled={page <= 1}
+                  aria-label="Previous page"
                   onClick={() => handlePageChange(Math.max(1, page - 1))}
                 >
-                  &larr; Previous
+                  <span className="page-label-desktop">&larr; Previous</span>
+                  <span className="page-label-mobile" aria-hidden="true">&larr;</span>
                 </button>
 
-                {paginationItems.map((item, idx) =>
-                  item === 'ellipsis' ? (
-                    <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
-                      &hellip;
-                    </span>
-                  ) : (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`page-btn ${item === page ? 'active' : ''}`}
-                      onClick={() => handlePageChange(item)}
-                    >
-                      {item}
-                    </button>
-                  ),
-                )}
+                <div className="pagination-numbers">
+                  {paginationItems.map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
+                        &hellip;
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`page-btn ${item === page ? 'active' : ''}`}
+                        onClick={() => handlePageChange(item)}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+                </div>
 
                 <button
                   type="button"
-                  className="page-btn"
+                  className="page-btn page-next-btn"
                   disabled={page >= data.totalPages}
+                  aria-label="Next page"
                   onClick={() => handlePageChange(Math.min(data.totalPages, page + 1))}
                 >
-                  Next &rarr;
+                  <span className="page-label-desktop">Next &rarr;</span>
+                  <span className="page-label-mobile" aria-hidden="true">&rarr;</span>
                 </button>
               </div>
             </div>
@@ -509,37 +522,43 @@ export function DiscoverFilms({
                 <div className="pagination-controls">
                   <button
                     type="button"
-                    className="page-btn"
+                    className="page-btn page-prev-btn"
                     disabled={page <= 1}
+                    aria-label="Previous page"
                     onClick={() => handlePageChange(Math.max(1, page - 1))}
                   >
-                    &larr; Previous
+                    <span className="page-label-desktop">&larr; Previous</span>
+                    <span className="page-label-mobile" aria-hidden="true">&larr;</span>
                   </button>
 
-                  {paginationItems.map((item, idx) =>
-                    item === 'ellipsis' ? (
-                      <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
-                        &hellip;
-                      </span>
-                    ) : (
-                      <button
-                        key={item}
-                        type="button"
-                        className={`page-btn ${item === page ? 'active' : ''}`}
-                        onClick={() => handlePageChange(item)}
-                      >
-                        {item}
-                      </button>
-                    ),
-                  )}
+                  <div className="pagination-numbers">
+                    {paginationItems.map((item, idx) =>
+                      item === 'ellipsis' ? (
+                        <span key={`ellipsis-${idx}`} className="page-ellipsis" aria-hidden="true">
+                          &hellip;
+                        </span>
+                      ) : (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`page-btn ${item === page ? 'active' : ''}`}
+                          onClick={() => handlePageChange(item)}
+                        >
+                          {item}
+                        </button>
+                      ),
+                    )}
+                  </div>
 
                   <button
                     type="button"
-                    className="page-btn"
+                    className="page-btn page-next-btn"
                     disabled={page >= data.totalPages}
+                    aria-label="Next page"
                     onClick={() => handlePageChange(Math.min(data.totalPages, page + 1))}
                   >
-                    Next &rarr;
+                    <span className="page-label-desktop">Next &rarr;</span>
+                    <span className="page-label-mobile" aria-hidden="true">&rarr;</span>
                   </button>
                 </div>
               </div>

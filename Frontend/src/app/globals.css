@@ -199,6 +199,20 @@ select:focus-visible {
   margin-top: 0.25rem;
 }
 
+.subtitle-mobile {
+  display: none;
+}
+
+.page-label-mobile {
+  display: none;
+}
+
+.pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .filters-bar {
   display: flex;
   align-items: flex-end;
@@ -984,6 +998,67 @@ dialog.note-dialog::backdrop {
 
   .reel-arrows-mobile {
     display: inline-flex;
+  }
+
+  .subtitle-desktop {
+    display: none;
+  }
+
+  .subtitle-mobile {
+    display: block;
+  }
+
+  .discover-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .filters-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .filters-bar .filter-field:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .shadcn-select-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .page-label-desktop {
+    display: none;
+  }
+
+  .page-label-mobile {
+    display: inline;
+  }
+
+  .page-prev-btn,
+  .page-next-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .shadcn-dialog-content {
