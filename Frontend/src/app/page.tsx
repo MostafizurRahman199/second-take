@@ -22,7 +22,7 @@ export default async function HomePage() {
       {editorsPick && (
         <section className="hero" aria-labelledby="hero-title">
           <div className="container hero-grid">
-            <div>
+            <div className="hero-text-col">
               <div className="eyebrow">Editor&apos;s Pick</div>
               <h1 id="hero-title" className="hero-title">
                 {editorsPick.title}

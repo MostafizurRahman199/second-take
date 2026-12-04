@@ -31,7 +31,7 @@ export default async function FilmDetailPage({
       />
 
       <section className="detail-hero" aria-labelledby="film-title">
-        <div>
+        <div className="hero-text-col">
           <h1 id="film-title" className="detail-title">
             {film.title}
           </h1>

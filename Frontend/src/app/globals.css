@@ -986,16 +986,53 @@ dialog.note-dialog::backdrop {
 @media (max-width: 860px) {
   .hero-grid,
   .detail-hero {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .hero-text-col {
+    display: contents;
+  }
+
+  .hero-text-col .eyebrow {
+    order: 1;
+    margin-bottom: 0.15rem;
+  }
+
+  .hero-text-col .hero-title,
+  .hero-text-col .detail-title {
+    order: 2;
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-text-col .meta-row {
+    order: 3;
+    margin-bottom: 0.5rem;
   }
 
   .hero-image-wrap {
-    order: -1;
+    order: 4;
+    margin-bottom: 0.65rem;
   }
 
-  .btn-cta {
+  .hero-text-col .hero-synopsis {
+    order: 5;
+    margin-bottom: 0.85rem;
+  }
+
+  .hero-text-col .btn-cta {
+    order: 6;
     width: 100%;
+  }
+
+  .detail-hero {
+    margin-bottom: 2rem;
+  }
+
+  .reviews-box {
+    padding: 1.35rem 1.15rem;
   }
 
   .films-grid {
