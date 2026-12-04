@@ -232,7 +232,8 @@ dialog::backdrop {
 
 .table-scroll {
   width: 100%;
-  overflow-x: auto;
+  max-height: clamp(320px, calc(100vh - 290px), 580px);
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -244,12 +245,16 @@ table {
 }
 
 th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   padding: 0.85rem 1rem;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -1px 0 var(--border);
   background: var(--bg-subtle);
 }
 
@@ -857,6 +862,10 @@ tr:last-child td {
 
   .charts-grid {
     grid-template-columns: 1fr;
+  }
+
+  .table-scroll {
+    max-height: clamp(280px, 52vh, 460px);
   }
 
   .search-box {
