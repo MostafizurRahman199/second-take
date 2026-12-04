@@ -32,8 +32,10 @@ import { AuthScreen } from './components/AuthScreen';
 import { DashboardView } from './components/DashboardView';
 import { FilmFormDialog } from './components/FilmFormDialog';
 import { ReviewFormDialog } from './components/ReviewFormDialog';
+import { PaginationBar, SearchBar, paginate } from './components/TableControls';
 
 type Tab = 'dashboard' | 'films' | 'reviews' | 'genres' | 'users' | 'logs';
+const PAGE_SIZE = 20;
 
 export function App() {
   const [currentUser, setCurrentUser] = useState<CmsUser | null>(null);
@@ -52,6 +54,18 @@ export function App() {
 
   const [newGenreName, setNewGenreName] = useState('');
   const [creatingGenre, setCreatingGenre] = useState(false);
+
+  const [filmsQuery, setFilmsQuery] = useState('');
+  const [filmsPage, setFilmsPage] = useState(1);
+  const [reviewsQuery, setReviewsQuery] = useState('');
+  const [reviewsPage, setReviewsPage] = useState(1);
+  const [genresQuery, setGenresQuery] = useState('');
+  const [genresPage, setGenresPage] = useState(1);
+  const [usersQuery, setUsersQuery] = useState('');
+  const [usersPage, setUsersPage] = useState(1);
+  const [logsQuery, setLogsQuery] = useState('');
+  const [logsPage, setLogsPage] = useState(1);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -222,6 +236,58 @@ export function App() {
 
   const pendingUsersCount = users.filter((u) => u.status === 'pending').length;
 
+  const filteredFilms = films.filter((f) => {
+    const q = filmsQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      f.title.toLowerCase().includes(q) ||
+      f.genre.toLowerCase().includes(q) ||
+      String(f.releaseYear).includes(q)
+    );
+  });
+  const pagedFilms = paginate(filteredFilms, filmsPage, PAGE_SIZE);
+
+  const filteredReviews = reviews.filter((r) => {
+    const q = reviewsQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.headline.toLowerCase().includes(q) ||
+      r.reviewerName.toLowerCase().includes(q) ||
+      (r.film?.title.toLowerCase().includes(q) ?? false)
+    );
+  });
+  const pagedReviews = paginate(filteredReviews, reviewsPage, PAGE_SIZE);
+
+  const filteredGenres = genres.filter((g) => {
+    const q = genresQuery.trim().toLowerCase();
+    if (!q) return true;
+    return g.name.toLowerCase().includes(q) || g.slug.toLowerCase().includes(q);
+  });
+  const pagedGenres = paginate(filteredGenres, genresPage, PAGE_SIZE);
+
+  const filteredUsers = users.filter((u) => {
+    const q = usersQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      u.fullName.toLowerCase().includes(q) ||
+      u.username.toLowerCase().includes(q) ||
+      u.status.toLowerCase().includes(q)
+    );
+  });
+  const pagedUsers = paginate(filteredUsers, usersPage, PAGE_SIZE);
+
+  const filteredLogs = logs.filter((l) => {
+    const q = logsQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      l.username.toLowerCase().includes(q) ||
+      l.action.toLowerCase().includes(q) ||
+      (l.entityLabel?.toLowerCase().includes(q) ?? false) ||
+      (l.details?.toLowerCase().includes(q) ?? false)
+    );
+  });
+  const pagedLogs = paginate(filteredLogs, logsPage, PAGE_SIZE);
+
   const navItems: { id: Tab; label: string; icon: React.ReactNode; badge?: number; adminOnly?: boolean }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={17} /> },
     { id: 'films', label: 'Films', icon: <FilmIcon size={17} />, badge: films.length },
@@ -344,28 +410,42 @@ export function App() {
               </button>
             </div>
 
+            <SearchBar
+              value={filmsQuery}
+              onChange={(val) => {
+                setFilmsQuery(val);
+                setFilmsPage(1);
+              }}
+              placeholder="Search films by title, genre, or year..."
+            />
+
             <div className="table-wrap">
               {loading ? (
                 <div className="empty-state">Loading films...</div>
-              ) : films.length === 0 ? (
+              ) : filteredFilms.length === 0 ? (
                 <div className="empty-state">
                   <FilmIcon size={28} style={{ marginBottom: '0.5rem' }} />
-                  <p>No films yet. Click &ldquo;Add film&rdquo; to publish your first entry.</p>
+                  <p>
+                    {films.length === 0
+                      ? 'No films yet. Click "Add film" to publish your first entry.'
+                      : 'No films match your search.'}
+                  </p>
                 </div>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Still</th>
-                      <th>Title</th>
-                      <th>Details</th>
-                      <th>Rating</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {films.map((film) => (
+                <>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Still</th>
+                        <th>Title</th>
+                        <th>Details</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedFilms.map((film) => (
                       <tr key={film.id}>
                         <td>
                           <img
@@ -448,6 +528,13 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                <PaginationBar
+                  total={filteredFilms.length}
+                  page={filmsPage}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={setFilmsPage}
+                />
+              </>
               )}
             </div>
           </section>
@@ -472,25 +559,37 @@ export function App() {
               </button>
             </div>
 
+            <SearchBar
+              value={reviewsQuery}
+              onChange={(val) => {
+                setReviewsQuery(val);
+                setReviewsPage(1);
+              }}
+              placeholder="Search reviews by film, headline, or reviewer..."
+            />
+
             <div className="table-wrap">
               {loading ? (
                 <div className="empty-state">Loading reviews...</div>
-              ) : reviews.length === 0 ? (
-                <div className="empty-state">No reviews yet.</div>
+              ) : filteredReviews.length === 0 ? (
+                <div className="empty-state">
+                  {reviews.length === 0 ? 'No reviews yet.' : 'No reviews match your search.'}
+                </div>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Film</th>
-                      <th>Reviewer &amp; Headline</th>
-                      <th>Breakdown</th>
-                      <th>Overall</th>
-                      <th>Spoilers</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reviews.map((review) => (
+                <>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Film</th>
+                        <th>Reviewer &amp; Headline</th>
+                        <th>Breakdown</th>
+                        <th>Overall</th>
+                        <th>Spoilers</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedReviews.map((review) => (
                       <tr key={review.id}>
                         <td>
                           <strong>{review.film?.title ?? 'Film'}</strong>
@@ -538,6 +637,13 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                <PaginationBar
+                  total={filteredReviews.length}
+                  page={reviewsPage}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={setReviewsPage}
+                />
+              </>
               )}
             </div>
           </section>
@@ -573,22 +679,36 @@ export function App() {
               </form>
             </div>
 
+            <SearchBar
+              value={genresQuery}
+              onChange={(val) => {
+                setGenresQuery(val);
+                setGenresPage(1);
+              }}
+              placeholder="Search genres..."
+            />
+
             <div className="table-wrap">
               {loading ? (
                 <div className="empty-state">Loading genres...</div>
-              ) : genres.length === 0 ? (
-                <div className="empty-state">No genres yet. Create your first genre above.</div>
+              ) : filteredGenres.length === 0 ? (
+                <div className="empty-state">
+                  {genres.length === 0
+                    ? 'No genres yet. Create your first genre above.'
+                    : 'No genres match your search.'}
+                </div>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Genre</th>
-                      <th>Slug</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {genres.map((g) => (
+                <>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Genre</th>
+                        <th>Slug</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedGenres.map((g) => (
                       <tr key={g.id}>
                         <td>
                           <strong>{g.name}</strong>
@@ -608,6 +728,13 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                <PaginationBar
+                  total={filteredGenres.length}
+                  page={genresPage}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={setGenresPage}
+                />
+              </>
               )}
             </div>
           </section>
@@ -624,20 +751,33 @@ export function App() {
               </div>
             </div>
 
+            <SearchBar
+              value={usersQuery}
+              onChange={(val) => {
+                setUsersQuery(val);
+                setUsersPage(1);
+              }}
+              placeholder="Search users by name, username, or status..."
+            />
+
             <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Username</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((u) => (
+              {filteredUsers.length === 0 ? (
+                <div className="empty-state">No users match your search.</div>
+              ) : (
+                <>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedUsers.map((u) => (
                     <tr key={u.id}>
                       <td>
                         <strong>{u.fullName}</strong>
@@ -692,6 +832,14 @@ export function App() {
                   ))}
                 </tbody>
               </table>
+              <PaginationBar
+                total={filteredUsers.length}
+                page={usersPage}
+                pageSize={PAGE_SIZE}
+                onPageChange={setUsersPage}
+              />
+            </>
+              )}
             </div>
           </section>
         )}
@@ -705,22 +853,34 @@ export function App() {
               </div>
             </div>
 
+            <SearchBar
+              value={logsQuery}
+              onChange={(val) => {
+                setLogsQuery(val);
+                setLogsPage(1);
+              }}
+              placeholder="Search logs by user, action, target, or details..."
+            />
+
             <div className="table-wrap">
-              {logs.length === 0 ? (
-                <div className="empty-state">No activity logs yet.</div>
+              {filteredLogs.length === 0 ? (
+                <div className="empty-state">
+                  {logs.length === 0 ? 'No activity logs yet.' : 'No logs match your search.'}
+                </div>
               ) : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Time</th>
-                      <th>User</th>
-                      <th>Action</th>
-                      <th>Target</th>
-                      <th>Details</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {logs.map((log) => (
+                <>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pagedLogs.map((log) => (
                       <tr key={log.id}>
                         <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
                           {new Date(log.createdAt).toLocaleString()}
@@ -740,6 +900,13 @@ export function App() {
                     ))}
                   </tbody>
                 </table>
+                <PaginationBar
+                  total={filteredLogs.length}
+                  page={logsPage}
+                  pageSize={PAGE_SIZE}
+                  onPageChange={setLogsPage}
+                />
+              </>
               )}
             </div>
           </section>

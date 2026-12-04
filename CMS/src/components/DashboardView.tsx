@@ -4,6 +4,10 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -50,6 +54,41 @@ export function DashboardView({
   )
     .map(([year, count]) => ({ year: String(year), count }))
     .sort((a, b) => Number(a.year) - Number(b.year));
+
+  const ratingBuckets = [
+    { bucket: '4.5–5.0 ★', count: 0 },
+    { bucket: '3.5–4.4 ★', count: 0 },
+    { bucket: '2.5–3.4 ★', count: 0 },
+    { bucket: 'Below 2.5 ★', count: 0 },
+    { bucket: 'Unrated', count: 0 },
+  ];
+
+  for (const film of films) {
+    if (film.averageRating === null) {
+      ratingBuckets[4].count += 1;
+    } else if (film.averageRating >= 4.5) {
+      ratingBuckets[0].count += 1;
+    } else if (film.averageRating >= 3.5) {
+      ratingBuckets[1].count += 1;
+    } else if (film.averageRating >= 2.5) {
+      ratingBuckets[2].count += 1;
+    } else {
+      ratingBuckets[3].count += 1;
+    }
+  }
+
+  const PIE_COLORS = [
+    '#b03a2e',
+    '#c85a4f',
+    '#d97d72',
+    '#8c6b5d',
+    '#686259',
+    '#a38970',
+    '#4a453f',
+    '#d4a373',
+    '#7f4f24',
+    '#9c6644',
+  ];
 
   return (
     <div className="dashboard-view">
@@ -174,6 +213,61 @@ export function DashboardView({
             </ResponsiveContainer>
           </div>
         </div>
+
+        <div className="chart-card">
+          <h2 className="chart-title">Rating Distribution</h2>
+          <div style={{ width: '100%', height: 260 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ratingBuckets} margin={{ top: 10, right: 16, left: -16, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2dcd0" />
+                <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: '#686259' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#686259' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2dcd0',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="count" name="Films" fill="#8c6b5d" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="chart-card">
+          <h2 className="chart-title">Genre Share</h2>
+          <div style={{ width: '100%', height: 260 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={genreCounts}
+                  dataKey="count"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={52}
+                  outerRadius={88}
+                  paddingAngle={2}
+                >
+                  {genreCounts.map((entry, idx) => (
+                    <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #e2dcd0',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </section>
 
       <section className="chart-card" style={{ marginTop: '1.5rem' }}>
@@ -209,3 +303,4 @@ export function DashboardView({
     </div>
   );
 }
+
