@@ -12,3 +12,4 @@ import { LogsController } from './logs.controller';
   exports: [LogsService],
 })
 export class LogsModule {}
+

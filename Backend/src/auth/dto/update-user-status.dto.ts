@@ -5,3 +5,4 @@ export class UpdateUserStatusDto {
   @IsIn(['pending', 'active', 'disabled'])
   status: UserStatus;
 }
+

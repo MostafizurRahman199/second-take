@@ -24,3 +24,4 @@ import { AdminGuard, JwtAuthGuard } from './auth.guard';
   exports: [AuthService, JwtModule, JwtAuthGuard, AdminGuard],
 })
 export class AuthModule {}
+

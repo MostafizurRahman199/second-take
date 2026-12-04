@@ -41,3 +41,4 @@ export class AuthController {
     return this.authService.updateUserStatus(id, dto.status, actor);
   }
 }
+

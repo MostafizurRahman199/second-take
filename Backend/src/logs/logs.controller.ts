@@ -13,3 +13,4 @@ export class LogsController {
     return this.logsService.findAll(parsed);
   }
 }
+

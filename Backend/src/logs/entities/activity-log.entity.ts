@@ -34,3 +34,4 @@ export class ActivityLog {
   @CreateDateColumn()
   createdAt: Date;
 }
+

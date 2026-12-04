@@ -18,3 +18,4 @@ export class RegisterDto {
   @MaxLength(120)
   password: string;
 }
+
