@@ -51,7 +51,7 @@ export function App() {
   const [users, setUsers] = useState<CmsUser[]>([]);
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [discoverLayout, setDiscoverLayout] = useState<DiscoverLayout>('reel');
-  const [savingLayout, setSavingLayout] = useState(false);
+  const [savingLayout, setSavingLayout] = useState<DiscoverLayout | null>(null);
 
   const [newGenreName, setNewGenreName] = useState('');
   const [creatingGenre, setCreatingGenre] = useState(false);
@@ -202,7 +202,7 @@ export function App() {
   }
 
   async function handleLayoutChange(layout: DiscoverLayout) {
-    setSavingLayout(true);
+    setSavingLayout(layout);
     setError(null);
     try {
       const updated = await api.updateSettings(layout);
@@ -211,7 +211,7 @@ export function App() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update client layout');
     } finally {
-      setSavingLayout(false);
+      setSavingLayout(null);
     }
   }
 

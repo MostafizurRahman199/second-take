@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { LayoutGrid, List, Rows3 } from 'lucide-react';
+import { LayoutGrid, List, Loader2, Rows3 } from 'lucide-react';
 import type { ActivityLog, DiscoverLayout, Film, Genre, Review } from '../types';
 
 interface DashboardViewProps {
@@ -22,7 +22,7 @@ interface DashboardViewProps {
   genres: Genre[];
   logs: ActivityLog[];
   discoverLayout: DiscoverLayout;
-  savingLayout: boolean;
+  savingLayout: DiscoverLayout | null;
   onLayoutChange: (layout: DiscoverLayout) => void;
 }
 
@@ -123,9 +123,7 @@ export function DashboardView({
       <section className="stat-card" style={{ marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <div className="stat-label">
-              Client Discover Layout {savingLayout ? '(Saving...)' : ''}
-            </div>
+            <div className="stat-label">Client Discover Layout</div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
               Controls how films appear on the Next.js client homepage and catalog
             </div>
@@ -135,28 +133,43 @@ export function DashboardView({
               type="button"
               className={`tab-btn ${discoverLayout === 'reel' ? 'active' : ''}`}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-              disabled={savingLayout}
+              disabled={savingLayout !== null}
               onClick={() => onLayoutChange('reel')}
             >
-              <Rows3 size={15} /> Slider
+              {savingLayout === 'reel' ? (
+                <Loader2 size={15} className="spin" />
+              ) : (
+                <Rows3 size={15} />
+              )}{' '}
+              Slider
             </button>
             <button
               type="button"
               className={`tab-btn ${discoverLayout === 'grid' ? 'active' : ''}`}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-              disabled={savingLayout}
+              disabled={savingLayout !== null}
               onClick={() => onLayoutChange('grid')}
             >
-              <LayoutGrid size={15} /> Grid
+              {savingLayout === 'grid' ? (
+                <Loader2 size={15} className="spin" />
+              ) : (
+                <LayoutGrid size={15} />
+              )}{' '}
+              Grid
             </button>
             <button
               type="button"
               className={`tab-btn ${discoverLayout === 'list' ? 'active' : ''}`}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
-              disabled={savingLayout}
+              disabled={savingLayout !== null}
               onClick={() => onLayoutChange('list')}
             >
-              <List size={15} /> List
+              {savingLayout === 'list' ? (
+                <Loader2 size={15} className="spin" />
+              ) : (
+                <List size={15} />
+              )}{' '}
+              List
             </button>
           </div>
         </div>
