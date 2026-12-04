@@ -1,32 +1,16 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-export function BackButton({ fallbackHref = '/' }: { fallbackHref?: string }) {
-  const router = useRouter();
+interface BackButtonProps {
+  href: string;
+  label: string;
+}
 
-  function handleBack() {
-    if (
-      typeof window !== 'undefined' &&
-      window.history.length > 1 &&
-      document.referrer.startsWith(window.location.origin)
-    ) {
-      router.back();
-    } else {
-      router.push(fallbackHref);
-    }
-  }
-
+export function BackButton({ href, label }: BackButtonProps) {
   return (
-    <button
-      type="button"
-      onClick={handleBack}
-      className="back-btn"
-      style={{ cursor: 'pointer', color: 'var(--text)' }}
-    >
+    <Link href={href} className="back-btn">
       <ArrowLeft size={14} />
-      Back to films
-    </button>
+      {label}
+    </Link>
   );
 }

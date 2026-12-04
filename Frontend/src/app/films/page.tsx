@@ -12,6 +12,6 @@ export default async function FilmsPage() {
     limit: layout === 'reel' ? 12 : 6,
   });
 
-  return <DiscoverFilms initialData={filmsData} layout={layout} />;
+  return <DiscoverFilms initialData={filmsData} layout={layout} source="films" />;
 }
 

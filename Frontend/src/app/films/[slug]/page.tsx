@@ -8,21 +8,27 @@ export const dynamic = 'force-dynamic';
 
 export default async function FilmDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, { from }] = await Promise.all([params, searchParams]);
   const film = await getFilmBySlug(slug);
 
   if (!film) {
     notFound();
   }
 
+  const fromFilms = from === 'films';
   const reviews = film.reviews ?? [];
 
   return (
     <div className="container detail-page">
-      <BackButton fallbackHref="/" />
+      <BackButton
+        href={fromFilms ? '/films' : '/'}
+        label={fromFilms ? 'Back to films' : 'Back to Home'}
+      />
 
       <section className="detail-hero" aria-labelledby="film-title">
         <div>

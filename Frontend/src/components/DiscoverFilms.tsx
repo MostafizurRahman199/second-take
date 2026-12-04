@@ -27,6 +27,7 @@ import {
 interface DiscoverFilmsProps {
   initialData: FilmsListResponse;
   layout?: DiscoverLayout;
+  source?: 'home' | 'films';
 }
 
 function getPaginationItems(current: number, total: number): (number | 'ellipsis')[] {
@@ -77,9 +78,11 @@ function FilmCardSkeleton() {
 
 function ReelSlides({
   items,
+  source,
   onOpenNote,
 }: {
   items: Film[];
+  source: 'home' | 'films';
   onOpenNote: (film: Film) => void;
 }) {
   const { selectedIndex } = useCarousel();
@@ -93,14 +96,14 @@ function ReelSlides({
             <article className={`film-card ${isFeatured ? 'featured' : ''}`}>
               <div className="film-card-top">
                 <h3 className="film-card-title">
-                  <Link href={`/films/${film.slug}`}>{film.title}</Link>
+                  <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
                 </h3>
                 <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
               </div>
 
               <div className="film-card-media">
                 <Link
-                  href={`/films/${film.slug}`}
+                  href={`/films/${film.slug}?from=${source}`}
                   className="film-card-img-frame"
                   style={{ display: 'block' }}
                 >
@@ -115,7 +118,7 @@ function ReelSlides({
                     {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
                   </div>
                   {isFeatured ? (
-                    <Link href={`/films/${film.slug}`} className="card-link">
+                    <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
                       Read review
                     </Link>
                   ) : (
@@ -153,7 +156,11 @@ function ReelSlides({
   );
 }
 
-export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsProps) {
+export function DiscoverFilms({
+  initialData,
+  layout = 'reel',
+  source = 'home',
+}: DiscoverFilmsProps) {
   const [data, setData] = useState<FilmsListResponse>(initialData);
   const [genre, setGenre] = useState('all');
   const [year, setYear] = useState('all');
@@ -332,7 +339,7 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
             <Carousel autoplayDelay={4200}>
               <div className="reel-wrapper">
                 <CarouselPrevious className="reel-arrow-desktop" />
-                <ReelSlides items={data.items} onOpenNote={setNoteFilm} />
+                <ReelSlides items={data.items} source={source} onOpenNote={setNoteFilm} />
                 <CarouselNext className="reel-arrow-desktop" />
               </div>
 
@@ -357,14 +364,14 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                   >
                     <div className="film-card-top">
                       <h3 className="film-card-title">
-                        <Link href={`/films/${film.slug}`}>{film.title}</Link>
+                        <Link href={`/films/${film.slug}?from=${source}`}>{film.title}</Link>
                       </h3>
                       <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
                     </div>
 
                     <div className="film-card-media">
                       <Link
-                        href={`/films/${film.slug}`}
+                        href={`/films/${film.slug}?from=${source}`}
                         className="film-card-img-frame"
                         style={{ display: 'block' }}
                       >
@@ -379,7 +386,7 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                           {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
                         </div>
                         {isFeatured ? (
-                          <Link href={`/films/${film.slug}`} className="card-link">
+                          <Link href={`/films/${film.slug}?from=${source}`} className="card-link">
                             Read review
                           </Link>
                         ) : (
@@ -461,7 +468,7 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
           <>
             <div key={transitionKey} className="films-list discover-fade-in">
               {data.items.map((film) => (
-                <Link key={film.id} href={`/films/${film.slug}`} className="film-list-row">
+                <Link key={film.id} href={`/films/${film.slug}?from=${source}`} className="film-list-row">
                   <div className="film-list-left">
                     <img
                       src={film.stillImageUrl}
@@ -547,7 +554,7 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                   Close
                 </button>
                 <Link
-                  href={`/films/${noteFilm.slug}`}
+                  href={`/films/${noteFilm.slug}?from=${source}`}
                   className="btn-cta"
                   style={{ padding: '0.45rem 1rem', minHeight: '36px' }}
                 >

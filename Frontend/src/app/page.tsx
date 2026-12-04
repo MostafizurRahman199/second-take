@@ -41,7 +41,7 @@ export default async function HomePage() {
 
               <p className="hero-synopsis">{editorsPick.synopsis}</p>
 
-              <Link href={`/films/${editorsPick.slug}`} className="btn-cta">
+              <Link href={`/films/${editorsPick.slug}?from=home`} className="btn-cta">
                 Read reviews
               </Link>
             </div>
@@ -58,7 +58,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <DiscoverFilms initialData={filmsData} layout={layout} />
+      <DiscoverFilms initialData={filmsData} layout={layout} source="home" />
     </>
   );
 }
