@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../api';
 import type { Film, Review } from '../types';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 interface ReviewFormDialogProps {
   open: boolean;
@@ -20,8 +22,6 @@ export function ReviewFormDialog({
   onClose,
   onSaved,
 }: ReviewFormDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const fieldPrefix = useId();
 
   const [filmId, setFilmId] = useState('');
@@ -37,10 +37,7 @@ export function ReviewFormDialog({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
+    if (open) {
       if (review) {
         setFilmId(review.filmId);
         setReviewerName(review.reviewerName);
@@ -61,9 +58,6 @@ export function ReviewFormDialog({
         setSpoilers('');
       }
       setError(null);
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
   }, [open, review, films, defaultFilmId]);
 
@@ -102,13 +96,14 @@ export function ReviewFormDialog({
   }
 
   return (
-    <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose}>
-      <div className="dialog-head">
-        <h2 id={titleId}>{review ? 'Edit review' : 'Write a review'}</h2>
-        <button type="button" className="btn" onClick={onClose} aria-label="Close dialog">
-          <X size={16} />
-        </button>
-      </div>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+      <DialogContent>
+        <div className="dialog-head">
+          <DialogTitle>{review ? 'Edit review' : 'Write a review'}</DialogTitle>
+          <button type="button" className="btn" onClick={onClose} aria-label="Close dialog">
+            <X size={16} />
+          </button>
+        </div>
 
       <form onSubmit={handleSubmit}>
         <div className="dialog-body">
@@ -117,19 +112,18 @@ export function ReviewFormDialog({
           {!review && (
             <div className="field">
               <label htmlFor={`${fieldPrefix}-film`}>Film *</label>
-              <select
-                id={`${fieldPrefix}-film`}
-                name="filmId"
-                required
-                value={filmId}
-                onChange={(e) => setFilmId(e.target.value)}
-              >
-                {films.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.title} ({f.releaseYear})
-                  </option>
-                ))}
-              </select>
+              <Select value={filmId} onValueChange={setFilmId}>
+                <SelectTrigger id={`${fieldPrefix}-film`} aria-label="Film">
+                  <SelectValue placeholder="Select a film" />
+                </SelectTrigger>
+                <SelectContent>
+                  {films.map((f) => (
+                    <SelectItem key={f.id} value={f.id}>
+                      {f.title} ({f.releaseYear})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
 
@@ -244,7 +238,8 @@ export function ReviewFormDialog({
           </button>
         </div>
       </form>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }
 

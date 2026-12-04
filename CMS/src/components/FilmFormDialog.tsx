@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { api } from '../api';
 import type { Film } from '../types';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 
 interface FilmFormDialogProps {
   open: boolean;
@@ -11,8 +12,6 @@ interface FilmFormDialogProps {
 }
 
 export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const fieldPrefix = useId();
 
   const [title, setTitle] = useState('');
@@ -30,10 +29,7 @@ export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogP
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
+    if (open) {
       if (film) {
         setTitle(film.title);
         setReleaseYear(String(film.releaseYear));
@@ -56,9 +52,6 @@ export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogP
         setIsEditorsPick(false);
       }
       setError(null);
-      dialog.showModal();
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
   }, [open, film]);
 
@@ -112,17 +105,14 @@ export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogP
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onClose={onClose}
-    >
-      <div className="dialog-head">
-        <h2 id={titleId}>{film ? 'Edit film' : 'Add new film'}</h2>
-        <button type="button" className="btn" onClick={onClose} aria-label="Close dialog">
-          <X size={16} />
-        </button>
-      </div>
+    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
+      <DialogContent>
+        <div className="dialog-head">
+          <DialogTitle>{film ? 'Edit film' : 'Add new film'}</DialogTitle>
+          <button type="button" className="btn" onClick={onClose} aria-label="Close dialog">
+            <X size={16} />
+          </button>
+        </div>
 
       <form onSubmit={handleSubmit}>
         <div className="dialog-body">
@@ -278,7 +268,8 @@ export function FilmFormDialog({ open, film, onClose, onSaved }: FilmFormDialogP
           </button>
         </div>
       </form>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }
 

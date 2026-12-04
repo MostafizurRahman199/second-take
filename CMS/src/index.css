@@ -396,3 +396,128 @@ tr:last-child td {
   color: var(--text-secondary);
 }
 
+/* Shadcn Dialog & Select */
+.shadcn-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(34, 32, 29, 0.45);
+  animation: shadcn-fade-in 0.18s ease;
+}
+
+.shadcn-dialog-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 61;
+  width: calc(100% - 2rem);
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  box-shadow: 0 24px 48px rgba(34, 32, 29, 0.16);
+  animation: shadcn-dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shadcn-dialog-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.shadcn-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.shadcn-select-icon {
+  color: var(--text-secondary);
+  transition: transform 0.2s ease;
+}
+
+.shadcn-select-trigger[data-state='open'] .shadcn-select-icon {
+  transform: rotate(180deg);
+}
+
+.shadcn-select-content {
+  z-index: 80;
+  min-width: var(--radix-select-trigger-width);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(34, 32, 29, 0.14);
+  overflow: hidden;
+  animation: shadcn-pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shadcn-select-viewport {
+  padding: 0.3rem;
+  max-height: 240px;
+}
+
+.shadcn-select-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0.65rem 0.45rem 1.75rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+
+.shadcn-select-item[data-highlighted] {
+  background: var(--bg-subtle);
+  color: var(--accent);
+}
+
+.shadcn-select-indicator {
+  position: absolute;
+  left: 0.5rem;
+  color: var(--accent);
+}
+
+@keyframes shadcn-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shadcn-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes shadcn-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+

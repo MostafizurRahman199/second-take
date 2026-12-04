@@ -1,23 +1,110 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Film as FilmIcon,
-  MoreVertical,
-  X,
-} from 'lucide-react';
+import { Film as FilmIcon, MoreVertical } from 'lucide-react';
 import type { DiscoverLayout, Film, FilmsListResponse } from '@/types';
 import { getFilms } from '@/lib/api';
 import { StarRating } from './StarRating';
-
-type ViewMode = DiscoverLayout;
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  useCarousel,
+} from './ui/carousel';
 
 interface DiscoverFilmsProps {
   initialData: FilmsListResponse;
   layout?: DiscoverLayout;
+}
+
+function ReelSlides({
+  items,
+  onOpenNote,
+}: {
+  items: Film[];
+  onOpenNote: (film: Film) => void;
+}) {
+  const { selectedIndex } = useCarousel();
+
+  return (
+    <CarouselContent>
+      {items.map((film, idx) => {
+        const isFeatured = idx === selectedIndex;
+        return (
+          <CarouselItem key={film.id}>
+            <article className={`film-card ${isFeatured ? 'featured' : ''}`}>
+              <div className="film-card-top">
+                <h3 className="film-card-title">
+                  <Link href={`/films/${film.slug}`}>{film.title}</Link>
+                </h3>
+                <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
+              </div>
+
+              <div className="film-card-media">
+                <Link
+                  href={`/films/${film.slug}`}
+                  className="film-card-img-frame"
+                  style={{ display: 'block' }}
+                >
+                  <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
+                </Link>
+              </div>
+
+              <div className="film-card-bottom">
+                <div>
+                  <div className="film-card-meta">
+                    {film.releaseYear} &middot; {film.genre}
+                    {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
+                  </div>
+                  {isFeatured ? (
+                    <Link href={`/films/${film.slug}`} className="card-link">
+                      Read review
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="card-link"
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        color: 'inherit',
+                      }}
+                      onClick={() => onOpenNote(film)}
+                    >
+                      View note
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="menu-dots-btn"
+                  aria-label={`More options for ${film.title}`}
+                  onClick={() => onOpenNote(film)}
+                >
+                  <MoreVertical size={16} />
+                </button>
+              </div>
+            </article>
+          </CarouselItem>
+        );
+      })}
+    </CarouselContent>
+  );
 }
 
 export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsProps) {
@@ -28,16 +115,11 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
   const [page, setPage] = useState(1);
   const view = layout;
 
-  const [reelIndex, setReelIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-
   const [noteFilm, setNoteFilm] = useState<Film | null>(null);
-  const noteDialogRef = useRef<HTMLDialogElement>(null);
 
   const genreId = useId();
   const yearId = useId();
   const sortId = useId();
-  const noteTitleId = useId();
 
   useEffect(() => {
     let active = true;
@@ -45,36 +127,12 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
     getFilms({ genre, year, sort, page, limit }).then((res) => {
       if (active) {
         setData(res);
-        setReelIndex(0);
       }
     });
     return () => {
       active = false;
     };
   }, [genre, year, sort, page, view]);
-
-  useEffect(() => {
-    if (view !== 'reel' || paused || data.items.length <= 1) return;
-    const timer = setInterval(() => {
-      setReelIndex((prev) => (prev + 1) % data.items.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [view, paused, data.items.length]);
-
-  useEffect(() => {
-    const dialog = noteDialogRef.current;
-    if (!dialog) return;
-    if (noteFilm && !dialog.open) {
-      dialog.showModal();
-    } else if (!noteFilm && dialog.open) {
-      dialog.close();
-    }
-  }, [noteFilm]);
-
-  const visibleReelItems =
-    data.items.length <= 3
-      ? data.items
-      : [0, 1, 2].map((offset) => data.items[(reelIndex + offset) % data.items.length]);
 
   const startItem = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1;
   const endItem = Math.min(data.page * data.limit, data.total);
@@ -95,60 +153,69 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
           <div className="filters-bar">
             <div className="filter-field">
               <label htmlFor={genreId}>Genre</label>
-              <select
-                id={genreId}
-                className="filter-select"
+              <Select
                 value={genre}
-                onChange={(e) => {
-                  setGenre(e.target.value);
+                onValueChange={(val) => {
+                  setGenre(val);
                   setPage(1);
                 }}
               >
-                <option value="all">All genres</option>
-                {data.genres.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id={genreId} aria-label="Genre">
+                  <SelectValue placeholder="All genres" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All genres</SelectItem>
+                  {data.genres.map((g) => (
+                    <SelectItem key={g} value={g}>
+                      {g}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="filter-field">
               <label htmlFor={yearId}>Release year</label>
-              <select
-                id={yearId}
-                className="filter-select"
+              <Select
                 value={year}
-                onChange={(e) => {
-                  setYear(e.target.value);
+                onValueChange={(val) => {
+                  setYear(val);
                   setPage(1);
                 }}
               >
-                <option value="all">All years</option>
-                {data.years.map((y) => (
-                  <option key={y} value={String(y)}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id={yearId} aria-label="Release year">
+                  <SelectValue placeholder="All years" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All years</SelectItem>
+                  {data.years.map((y) => (
+                    <SelectItem key={y} value={String(y)}>
+                      {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="filter-field">
               <label htmlFor={sortId}>Sort</label>
-              <select
-                id={sortId}
-                className="filter-select"
+              <Select
                 value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
+                onValueChange={(val) => {
+                  setSort(val);
                   setPage(1);
                 }}
               >
-                <option value="highest_rated">Highest rated</option>
-                <option value="newest">Newest</option>
-                <option value="oldest">Oldest</option>
-                <option value="title">Title (A–Z)</option>
-              </select>
+                <SelectTrigger id={sortId} aria-label="Sort">
+                  <SelectValue placeholder="Highest rated" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="highest_rated">Highest rated</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="oldest">Oldest</SelectItem>
+                  <SelectItem value="title">Title (A–Z)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
@@ -167,104 +234,21 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
             <p style={{ margin: 0 }}>No films match your current filters.</p>
           </div>
         ) : view === 'reel' ? (
-          <div
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
+          <Carousel autoplayDelay={4200}>
             <div className="reel-wrapper">
-              <button
-                type="button"
-                className="arrow-btn"
-                aria-label="Previous film"
-                onClick={() =>
-                  setReelIndex((prev) => (prev - 1 + data.items.length) % data.items.length)
-                }
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              <div className="reel-track">
-                {visibleReelItems.map((film, idx) => {
-                  const isFeatured = idx === 0;
-                  return (
-                    <article
-                      key={`${film.id}-${idx}`}
-                      className={`film-card ${isFeatured ? 'featured' : ''}`}
-                    >
-                      <div className="film-card-top">
-                        <h3 className="film-card-title">
-                          <Link href={`/films/${film.slug}`}>{film.title}</Link>
-                        </h3>
-                        <StarRating rating={film.averageRating} size={13} inverted={isFeatured} />
-                      </div>
-
-                      <div className="film-card-media">
-                        <Link href={`/films/${film.slug}`} className="film-card-img-frame" style={{ display: 'block' }}>
-                          <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
-                        </Link>
-                      </div>
-
-                      <div className="film-card-bottom">
-                        <div>
-                          <div className="film-card-meta">
-                            {film.releaseYear} &middot; {film.genre}
-                            {isFeatured ? ` · ${film.runtimeMinutes} min` : ''}
-                          </div>
-                          {isFeatured ? (
-                            <Link href={`/films/${film.slug}`} className="card-link">
-                              Read review
-                            </Link>
-                          ) : (
-                            <button
-                              type="button"
-                              className="card-link"
-                              style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit' }}
-                              onClick={() => setNoteFilm(film)}
-                            >
-                              View note
-                            </button>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          className="menu-dots-btn"
-                          aria-label={`More options for ${film.title}`}
-                          onClick={() => setNoteFilm(film)}
-                        >
-                          <MoreVertical size={16} />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                className="arrow-btn"
-                aria-label="Next film"
-                onClick={() => setReelIndex((prev) => (prev + 1) % data.items.length)}
-              >
-                <ChevronRight size={16} />
-              </button>
+              <CarouselPrevious className="reel-arrow-desktop" />
+              <ReelSlides items={data.items} onOpenNote={setNoteFilm} />
+              <CarouselNext className="reel-arrow-desktop" />
             </div>
 
             <div className="reel-footer">
-              <div className="dots" role="tablist" aria-label="Reel slides">
-                {data.items.map((film, idx) => (
-                  <button
-                    key={film.id}
-                    type="button"
-                    className={`dot ${idx === reelIndex ? 'active' : ''}`}
-                    aria-label={`Show ${film.title}`}
-                    aria-selected={idx === reelIndex}
-                    onClick={() => setReelIndex(idx)}
-                  />
-                ))}
+              <CarouselDots titles={data.items.map((f) => f.title)} />
+              <div className="reel-arrows-mobile">
+                <CarouselPrevious />
+                <CarouselNext />
               </div>
             </div>
-          </div>
+          </Carousel>
         ) : view === 'grid' ? (
           <>
             <div className="films-grid">
@@ -283,7 +267,11 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                     </div>
 
                     <div className="film-card-media">
-                      <Link href={`/films/${film.slug}`} className="film-card-img-frame" style={{ display: 'block' }}>
+                      <Link
+                        href={`/films/${film.slug}`}
+                        className="film-card-img-frame"
+                        style={{ display: 'block' }}
+                      >
                         <img src={film.stillImageUrl} alt={film.title} loading="lazy" />
                       </Link>
                     </div>
@@ -302,7 +290,13 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
                           <button
                             type="button"
                             className="card-link"
-                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit' }}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 0,
+                              cursor: 'pointer',
+                              color: 'inherit',
+                            }}
                             onClick={() => setNoteFilm(film)}
                           >
                             View note
@@ -386,49 +380,33 @@ export function DiscoverFilms({ initialData, layout = 'reel' }: DiscoverFilmsPro
         )}
       </div>
 
-      <dialog
-        ref={noteDialogRef}
-        className="note-dialog"
-        aria-labelledby={noteTitleId}
-        onClose={() => setNoteFilm(null)}
-      >
-        {noteFilm && (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '0.75rem' }}>
-              <div>
-                <div className="eyebrow" style={{ marginBottom: '0.2rem' }}>Editorial Note</div>
-                <h3 id={noteTitleId} style={{ fontFamily: 'var(--font-serif)', fontSize: '1.65rem', fontWeight: 400, margin: 0 }}>
-                  {noteFilm.title}
-                </h3>
+      <Dialog open={Boolean(noteFilm)} onOpenChange={(open) => !open && setNoteFilm(null)}>
+        <DialogContent>
+          {noteFilm && (
+            <div>
+              <div className="eyebrow" style={{ marginBottom: '0.2rem' }}>
+                Editorial Note
               </div>
-              <button
-                type="button"
-                className="arrow-btn"
-                aria-label="Close note"
-                onClick={() => setNoteFilm(null)}
-              >
-                <X size={16} />
-              </button>
+              <DialogTitle>{noteFilm.title}</DialogTitle>
+              <p style={{ fontSize: '0.925rem', color: 'var(--text)', margin: '0.85rem 0 1.35rem' }}>
+                {noteFilm.editorialNote || noteFilm.synopsis}
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                <button type="button" className="page-btn" onClick={() => setNoteFilm(null)}>
+                  Close
+                </button>
+                <Link
+                  href={`/films/${noteFilm.slug}`}
+                  className="btn-cta"
+                  style={{ padding: '0.45rem 1rem', minHeight: '36px' }}
+                >
+                  Read full reviews
+                </Link>
+              </div>
             </div>
-            <p style={{ fontSize: '0.925rem', color: 'var(--text)', margin: '0 0 1.25rem' }}>
-              {noteFilm.editorialNote || noteFilm.synopsis}
-            </p>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
-              <button
-                type="button"
-                className="page-btn"
-                onClick={() => setNoteFilm(null)}
-              >
-                Close
-              </button>
-              <Link href={`/films/${noteFilm.slug}`} className="btn-cta" style={{ padding: '0.45rem 1rem', minHeight: '36px' }}>
-                Read full reviews
-              </Link>
-            </div>
-          </div>
-        )}
-      </dialog>
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
-
