@@ -941,9 +941,20 @@ tr:last-child td {
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 0.45rem 0.75rem;
-  min-width: 260px;
+  min-width: 240px;
   flex: 1;
-  max-width: 380px;
+  max-width: 340px;
+}
+
+.table-filters {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.table-filter-item {
+  min-width: 150px;
 }
 
 .search-box input {

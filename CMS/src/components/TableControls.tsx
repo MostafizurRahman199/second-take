@@ -4,9 +4,10 @@ interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  children?: React.ReactNode;
 }
 
-export function SearchBar({ value, onChange, placeholder }: SearchBarProps) {
+export function SearchBar({ value, onChange, placeholder, children }: SearchBarProps) {
   return (
     <div className="table-controls">
       <div className="search-box">
@@ -19,6 +20,7 @@ export function SearchBar({ value, onChange, placeholder }: SearchBarProps) {
           aria-label={placeholder}
         />
       </div>
+      {children && <div className="table-filters">{children}</div>}
     </div>
   );
 }

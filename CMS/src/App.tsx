@@ -35,6 +35,13 @@ import { ReviewFormDialog } from './components/ReviewFormDialog';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { PaginationBar, SearchBar, paginate } from './components/TableControls';
 import { Sheet, SheetContent, SheetTitle } from './components/ui/sheet';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './components/ui/select';
 
 type Tab = 'dashboard' | 'films' | 'reviews' | 'genres' | 'users' | 'logs';
 const PAGE_SIZE = 20;
@@ -58,12 +65,23 @@ export function App() {
   const [creatingGenre, setCreatingGenre] = useState(false);
 
   const [filmsQuery, setFilmsQuery] = useState('');
+  const [filmsGenreFilter, setFilmsGenreFilter] = useState('all');
+  const [filmsYearFilter, setFilmsYearFilter] = useState('all');
+  const [filmsStatusFilter, setFilmsStatusFilter] = useState('all');
   const [filmsPage, setFilmsPage] = useState(1);
+
   const [reviewsQuery, setReviewsQuery] = useState('');
+  const [reviewsFilmFilter, setReviewsFilmFilter] = useState('all');
+  const [reviewsRatingFilter, setReviewsRatingFilter] = useState('all');
+  const [reviewsSpoilerFilter, setReviewsSpoilerFilter] = useState('all');
   const [reviewsPage, setReviewsPage] = useState(1);
+
   const [genresQuery, setGenresQuery] = useState('');
   const [genresPage, setGenresPage] = useState(1);
+
   const [usersQuery, setUsersQuery] = useState('');
+  const [usersStatusFilter, setUsersStatusFilter] = useState('all');
+  const [usersRoleFilter, setUsersRoleFilter] = useState('all');
   const [usersPage, setUsersPage] = useState(1);
   const [logsQuery, setLogsQuery] = useState('');
   const [logsPage, setLogsPage] = useState(1);
@@ -264,7 +282,19 @@ export function App() {
 
   const pendingUsersCount = users.filter((u) => u.status === 'pending').length;
 
+  const filmYears = Array.from(new Set(films.map((f) => f.releaseYear))).sort((a, b) => b - a);
+
   const filteredFilms = films.filter((f) => {
+    if (filmsGenreFilter !== 'all' && f.genre.toLowerCase() !== filmsGenreFilter.toLowerCase()) {
+      return false;
+    }
+    if (filmsYearFilter !== 'all' && String(f.releaseYear) !== filmsYearFilter) {
+      return false;
+    }
+    if (filmsStatusFilter === 'pick' && !f.isEditorsPick) return false;
+    if (filmsStatusFilter === 'rated' && f.averageRating === null) return false;
+    if (filmsStatusFilter === 'unrated' && f.averageRating !== null) return false;
+
     const q = filmsQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -276,6 +306,15 @@ export function App() {
   const pagedFilms = paginate(filteredFilms, filmsPage, PAGE_SIZE);
 
   const filteredReviews = reviews.filter((r) => {
+    if (reviewsFilmFilter !== 'all' && r.filmId !== reviewsFilmFilter) {
+      return false;
+    }
+    if (reviewsRatingFilter !== 'all' && r.overallRating < Number(reviewsRatingFilter)) {
+      return false;
+    }
+    if (reviewsSpoilerFilter === 'has' && !r.spoilers) return false;
+    if (reviewsSpoilerFilter === 'none' && Boolean(r.spoilers)) return false;
+
     const q = reviewsQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -294,6 +333,13 @@ export function App() {
   const pagedGenres = paginate(filteredGenres, genresPage, PAGE_SIZE);
 
   const filteredUsers = users.filter((u) => {
+    if (usersStatusFilter !== 'all' && u.status !== usersStatusFilter) {
+      return false;
+    }
+    if (usersRoleFilter !== 'all' && u.role !== usersRoleFilter) {
+      return false;
+    }
+
     const q = usersQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -470,7 +516,71 @@ export function App() {
                 setFilmsPage(1);
               }}
               placeholder="Search films by title, genre, or year..."
-            />
+            >
+              <div className="table-filter-item">
+                <Select
+                  value={filmsGenreFilter}
+                  onValueChange={(val) => {
+                    setFilmsGenreFilter(val);
+                    setFilmsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by genre">
+                    <SelectValue placeholder="All genres" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All genres</SelectItem>
+                    {genres.map((g) => (
+                      <SelectItem key={g.id} value={g.name}>
+                        {g.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="table-filter-item">
+                <Select
+                  value={filmsYearFilter}
+                  onValueChange={(val) => {
+                    setFilmsYearFilter(val);
+                    setFilmsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by year">
+                    <SelectValue placeholder="All years" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All years</SelectItem>
+                    {filmYears.map((y) => (
+                      <SelectItem key={y} value={String(y)}>
+                        {y}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="table-filter-item">
+                <Select
+                  value={filmsStatusFilter}
+                  onValueChange={(val) => {
+                    setFilmsStatusFilter(val);
+                    setFilmsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by status">
+                    <SelectValue placeholder="All films" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All films</SelectItem>
+                    <SelectItem value="pick">Editor&apos;s Pick</SelectItem>
+                    <SelectItem value="rated">Rated only</SelectItem>
+                    <SelectItem value="unrated">Unrated only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </SearchBar>
 
             <div className="table-wrap">
               {loading ? (
@@ -621,7 +731,68 @@ export function App() {
                 setReviewsPage(1);
               }}
               placeholder="Search reviews by film, headline, or reviewer..."
-            />
+            >
+              <div className="table-filter-item">
+                <Select
+                  value={reviewsFilmFilter}
+                  onValueChange={(val) => {
+                    setReviewsFilmFilter(val);
+                    setReviewsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by film">
+                    <SelectValue placeholder="All films" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All films</SelectItem>
+                    {films.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="table-filter-item">
+                <Select
+                  value={reviewsRatingFilter}
+                  onValueChange={(val) => {
+                    setReviewsRatingFilter(val);
+                    setReviewsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by minimum rating">
+                    <SelectValue placeholder="All ratings" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All ratings</SelectItem>
+                    <SelectItem value="4.5">4.5+ Stars</SelectItem>
+                    <SelectItem value="4">4.0+ Stars</SelectItem>
+                    <SelectItem value="3">3.0+ Stars</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="table-filter-item">
+                <Select
+                  value={reviewsSpoilerFilter}
+                  onValueChange={(val) => {
+                    setReviewsSpoilerFilter(val);
+                    setReviewsPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by spoilers">
+                    <SelectValue placeholder="All reviews" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All reviews</SelectItem>
+                    <SelectItem value="has">Has spoilers</SelectItem>
+                    <SelectItem value="none">Spoiler-free</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </SearchBar>
 
             <div className="table-wrap">
               {loading ? (
@@ -817,7 +988,46 @@ export function App() {
                 setUsersPage(1);
               }}
               placeholder="Search users by name, username, or status..."
-            />
+            >
+              <div className="table-filter-item">
+                <Select
+                  value={usersStatusFilter}
+                  onValueChange={(val) => {
+                    setUsersStatusFilter(val);
+                    setUsersPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by status">
+                    <SelectValue placeholder="All statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="disabled">Disabled</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="table-filter-item">
+                <Select
+                  value={usersRoleFilter}
+                  onValueChange={(val) => {
+                    setUsersRoleFilter(val);
+                    setUsersPage(1);
+                  }}
+                >
+                  <SelectTrigger aria-label="Filter by role">
+                    <SelectValue placeholder="All roles" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All roles</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="editor">Editor</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </SearchBar>
 
             <div className="table-wrap">
               {filteredUsers.length === 0 ? (
