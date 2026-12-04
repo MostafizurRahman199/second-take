@@ -6,7 +6,8 @@ import {
   UnauthorizedException,
   createParamDecorator,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import * as jwt from 'jsonwebtoken';
 
 export interface AuthUserPayload {
   sub: string;
@@ -17,9 +18,9 @@ export interface AuthUserPayload {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(private readonly configService: ConfigService) {}
 
-  async canActivate(context: ExecutionContext): Promise<boolean> {
+  canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
     const header = req.headers?.authorization as string | undefined;
 
@@ -28,8 +29,12 @@ export class JwtAuthGuard implements CanActivate {
     }
 
     const token = header.slice(7).trim();
+    const secret =
+      this.configService.get<string>('JWT_SECRET') ||
+      'second-take-editorial-secret-key';
+
     try {
-      const payload = await this.jwtService.verifyAsync<AuthUserPayload>(token);
+      const payload = jwt.verify(token, secret) as AuthUserPayload;
       req.user = payload;
       return true;
     } catch {
@@ -56,4 +61,3 @@ export const CurrentUser = createParamDecorator(
     return req.user;
   },
 );
-

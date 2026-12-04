@@ -6,9 +6,10 @@ import {
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
+import * as jwt from 'jsonwebtoken';
 import { Repository } from 'typeorm';
 import { User, UserStatus } from './entities/user.entity';
 import { LoginDto } from './dto/login.dto';
@@ -21,7 +22,7 @@ export class AuthService implements OnModuleInit {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
     private readonly logsService: LogsService,
   ) {}
 
@@ -111,7 +112,10 @@ export class AuthService implements OnModuleInit {
       role: user.role,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload);
+    const secret =
+      this.configService.get<string>('JWT_SECRET') ||
+      'second-take-editorial-secret-key';
+    const accessToken = jwt.sign(payload, secret, { expiresIn: '7d' });
 
     await this.logsService.record({
       userId: user.id,
