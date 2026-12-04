@@ -125,7 +125,7 @@ export function DashboardView({
           <div>
             <div className="stat-label">Client Discover Layout</div>
             <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-              Controls how films appear on the Next.js client homepage and catalog
+              Controls how films will appear on the client homepage.
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
