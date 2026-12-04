@@ -232,9 +232,30 @@ dialog::backdrop {
 
 .table-scroll {
   width: 100%;
-  max-height: clamp(320px, calc(100vh - 290px), 580px);
+  max-height: clamp(420px, calc(100vh - 235px), 820px);
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--bg-subtle);
+}
+
+.table-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
 }
 
 table {
@@ -724,8 +745,8 @@ tr:last-child td {
 .cms-content {
   flex: 1;
   min-width: 0;
-  padding: 2rem 2.25rem 4rem;
-  max-width: 1200px;
+  width: 100%;
+  padding: 1.75rem 2rem 2.5rem;
 }
 
 .toolbar-sub {
@@ -865,7 +886,7 @@ tr:last-child td {
   }
 
   .table-scroll {
-    max-height: clamp(280px, 52vh, 460px);
+    max-height: clamp(340px, 60vh, 560px);
   }
 
   .search-box {
