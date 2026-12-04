@@ -1,46 +1,57 @@
+import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import { AppModule } from '../src/app.module';
 
 const server = express();
-let isInitialized = false;
+let bootstrapPromise: Promise<void> | null = null;
 
 async function bootstrap() {
-  if (isInitialized) return;
+  if (!bootstrapPromise) {
+    bootstrapPromise = (async () => {
+      server.get('/', (_req: Request, res: Response) => {
+        res.json({ ok: true, service: 'Second Take API', apiBase: '/api' });
+      });
 
-  const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
-  const config = app.get(ConfigService);
+      const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
+      const config = app.get(ConfigService);
 
-  app.setGlobalPrefix('api');
+      app.setGlobalPrefix('api');
 
-  const rawOrigins = config.get<string>('CORS_ORIGINS', '');
-  const origins = rawOrigins
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+      const rawOrigins = config.get<string>('CORS_ORIGINS', '');
+      const origins = rawOrigins
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean);
 
-  app.enableCors({
-    origin: origins.length > 0 ? origins : true,
-    credentials: true,
-  });
+      app.enableCors({
+        origin: origins.length > 0 ? origins : true,
+        credentials: true,
+      });
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
+      app.useGlobalPipes(
+        new ValidationPipe({
+          whitelist: true,
+          transform: true,
+          forbidNonWhitelisted: true,
+        }),
+      );
 
-  await app.init();
-  isInitialized = true;
+      await app.init();
+    })().catch((err) => {
+      bootstrapPromise = null;
+      throw err;
+    });
+  }
+
+  return bootstrapPromise;
 }
 
 export default async function handler(req: Request, res: Response) {
   await bootstrap();
   server(req, res);
 }
-
