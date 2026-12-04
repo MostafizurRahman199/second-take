@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { getFilmBySlug } from '@/lib/api';
 import { StarRating } from '@/components/StarRating';
 import { SpoilerToggle } from '@/components/SpoilerToggle';
+import { BackButton } from '@/components/BackButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,10 +22,7 @@ export default async function FilmDetailPage({
 
   return (
     <div className="container detail-page">
-      <Link href="/films" className="back-btn">
-        <ArrowLeft size={14} />
-        Back to films
-      </Link>
+      <BackButton fallbackHref="/" />
 
       <section className="detail-hero" aria-labelledby="film-title">
         <div>
