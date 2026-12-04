@@ -323,23 +323,97 @@ export function DiscoverFilms({
 
         {isLoading ? (
           view === 'list' ? (
-            <div className="films-list" aria-busy="true" aria-label="Loading films">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="film-list-row" aria-hidden="true">
-                  <div className="film-list-left" style={{ width: '60%' }}>
-                    <div className="film-list-thumb skeleton-shimmer" />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-                      <div className="skeleton-bar" style={{ width: '48%', height: '16px' }} />
-                      <div className="skeleton-bar" style={{ width: '28%', height: '12px' }} />
+            <>
+              <div className="films-list" aria-busy="true" aria-label="Loading films">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="film-list-row" aria-hidden="true">
+                    <div className="film-list-left" style={{ width: '60%' }}>
+                      <div className="film-list-thumb skeleton-shimmer" />
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                        <div className="skeleton-bar" style={{ width: '48%', height: '16px' }} />
+                        <div className="skeleton-bar" style={{ width: '28%', height: '12px' }} />
+                      </div>
                     </div>
+                    <div className="skeleton-bar" style={{ width: '80px', height: '14px' }} />
                   </div>
-                  <div className="skeleton-bar" style={{ width: '80px', height: '14px' }} />
+                ))}
+              </div>
+              {data.totalPages > 1 && (
+                <div className="pagination-bar" style={{ opacity: 0.65, pointerEvents: 'none' }}>
+                  <span>
+                    Showing {startItem}&ndash;{endItem} of {data.total} films
+                  </span>
+                  <div className="pagination-controls">
+                    <button type="button" className="page-btn page-prev-btn" disabled>
+                      <span className="page-label-desktop">&larr; Previous</span>
+                      <span className="page-label-mobile" aria-hidden="true">&larr;</span>
+                    </button>
+                    <div className="pagination-numbers">
+                      {paginationItems.map((item, idx) =>
+                        item === 'ellipsis' ? (
+                          <span key={`ellipsis-${idx}`} className="page-ellipsis">&hellip;</span>
+                        ) : (
+                          <button
+                            key={item}
+                            type="button"
+                            className={`page-btn ${item === page ? 'active' : ''}`}
+                            disabled
+                          >
+                            {item}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                    <button type="button" className="page-btn page-next-btn" disabled>
+                      <span className="page-label-desktop">Next &rarr;</span>
+                      <span className="page-label-mobile" aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
+          ) : view === 'grid' ? (
+            <>
+              <div className="films-grid" aria-busy="true" aria-label="Loading films">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <FilmCardSkeleton key={i} />
+                ))}
+              </div>
+              <div className="pagination-bar" style={{ opacity: 0.65, pointerEvents: 'none' }}>
+                <span>
+                  Showing {startItem}&ndash;{endItem} of {data.total} films
+                </span>
+                <div className="pagination-controls">
+                  <button type="button" className="page-btn page-prev-btn" disabled>
+                    <span className="page-label-desktop">&larr; Previous</span>
+                    <span className="page-label-mobile" aria-hidden="true">&larr;</span>
+                  </button>
+                  <div className="pagination-numbers">
+                    {paginationItems.map((item, idx) =>
+                      item === 'ellipsis' ? (
+                        <span key={`ellipsis-${idx}`} className="page-ellipsis">&hellip;</span>
+                      ) : (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`page-btn ${item === page ? 'active' : ''}`}
+                          disabled
+                        >
+                          {item}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                  <button type="button" className="page-btn page-next-btn" disabled>
+                    <span className="page-label-desktop">Next &rarr;</span>
+                    <span className="page-label-mobile" aria-hidden="true">&rarr;</span>
+                  </button>
+                </div>
+              </div>
+            </>
           ) : (
             <div className="films-grid" aria-busy="true" aria-label="Loading films">
-              {Array.from({ length: view === 'reel' ? 3 : 6 }).map((_, i) => (
+              {Array.from({ length: 3 }).map((_, i) => (
                 <FilmCardSkeleton key={i} />
               ))}
             </div>
