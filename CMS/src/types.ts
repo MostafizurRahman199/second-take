@@ -53,3 +53,4 @@ export interface UploadResult {
   width: number;
   height: number;
 }
+
