@@ -4,6 +4,13 @@ An editorial film review and discovery platform built as a three-part full-stack
 
 ---
 
+## Live Deployments
+- **Client Frontend (Next.js):** https://second-take-web.vercel.app
+- **Editorial CMS (React + Vite):** https://second-take-cms.vercel.app
+- **Backend API (NestJS):** https://second-take-tawny.vercel.app
+
+---
+
 ## Tech Stack
 
 ### Backend (`Backend/`)
