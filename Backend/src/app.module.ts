@@ -8,6 +8,7 @@ import { SettingsModule } from './settings/settings.module';
 import { GenresModule } from './genres/genres.module';
 import { AuthModule } from './auth/auth.module';
 import { LogsModule } from './logs/logs.module';
+import { HealthModule } from './health/health.module';
 import { Film } from './films/entities/film.entity';
 import { Review } from './reviews/entities/review.entity';
 import { SiteSetting } from './settings/entities/site-setting.entity';
@@ -40,6 +41,7 @@ import { ActivityLog } from './logs/entities/activity-log.entity';
     GenresModule,
     LogsModule,
     AuthModule,
+    HealthModule,
   ],
 })
 export class AppModule {}

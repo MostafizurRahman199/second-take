@@ -20,7 +20,7 @@ async function bootstrap() {
       const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
       const config = app.get(ConfigService);
 
-      app.setGlobalPrefix('api');
+      app.setGlobalPrefix('api', { exclude: ['health'] });
 
       const rawOrigins = config.get<string>('CORS_ORIGINS', '');
       const origins = rawOrigins
